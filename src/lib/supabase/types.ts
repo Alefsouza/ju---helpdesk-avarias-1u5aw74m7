@@ -1,11 +1,17 @@
 // AVOID UPDATING THIS FILE DIRECTLY. It is automatically generated.
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '14.5'
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
@@ -20,6 +26,7 @@ export type Database = {
           tipo_arquivo: string
           url_arquivo: string
         }
+        ComputedFields: never
         Insert: {
           chamado_id: string
           chamado_origem_id?: string | null
@@ -42,18 +49,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'anexos_chamado_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "anexos_chamado_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'anexos_chamado_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "anexos_chamado_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -69,6 +76,7 @@ export type Database = {
           tipo_arquivo: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           arquivo_url: string
           chamado_id: string
@@ -93,18 +101,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'anexos_chamado_interno_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "anexos_chamado_interno_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'anexos_chamado_interno_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "anexos_chamado_interno_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -116,6 +124,7 @@ export type Database = {
           id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           admin_id: string
@@ -135,7 +144,7 @@ export type Database = {
       chamados: {
         Row: {
           aprovacoes_diretoria: Json | null
-          aprovacoes_diretoria_cobranca: Json
+          aprovacoes_diretoria_cobranca: NonNullable<Json>
           aprovador_juridico_1: string | null
           aprovador_juridico_1_em: string | null
           atualizado_em: string
@@ -183,9 +192,10 @@ export type Database = {
           unificado_em_chamado_id: string | null
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           aprovacoes_diretoria?: Json | null
-          aprovacoes_diretoria_cobranca?: Json
+          aprovacoes_diretoria_cobranca?: NonNullable<Json>
           aprovador_juridico_1?: string | null
           aprovador_juridico_1_em?: string | null
           atualizado_em?: string
@@ -235,7 +245,7 @@ export type Database = {
         }
         Update: {
           aprovacoes_diretoria?: Json | null
-          aprovacoes_diretoria_cobranca?: Json
+          aprovacoes_diretoria_cobranca?: NonNullable<Json>
           aprovador_juridico_1?: string | null
           aprovador_juridico_1_em?: string | null
           atualizado_em?: string
@@ -285,11 +295,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'chamados_unificado_em_chamado_id_fkey'
-            columns: ['unificado_em_chamado_id']
+            foreignKeyName: "chamados_unificado_em_chamado_id_fkey"
+            columns: ["unificado_em_chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -327,6 +337,7 @@ export type Database = {
           tipo_documento: string
           valor_orcamento: number | null
         }
+        ComputedFields: never
         Insert: {
           arquivo_url: string
           atualizado_em?: string
@@ -395,25 +406,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'documentos_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "documentos_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'documentos_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "documentos_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'documentos_formulario_id_fkey'
-            columns: ['formulario_id']
+            foreignKeyName: "documentos_formulario_id_fkey"
+            columns: ["formulario_id"]
             isOneToOne: true
-            referencedRelation: 'formularios_espelho_danos'
-            referencedColumns: ['id']
+            referencedRelation: "formularios_espelho_danos"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -437,6 +448,7 @@ export type Database = {
           registro_motorista: string | null
           registro_vistoriador: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           chamado_id?: string | null
@@ -477,18 +489,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'formularios_espelho_danos_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "formularios_espelho_danos_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'formularios_espelho_danos_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "formularios_espelho_danos_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -516,6 +528,7 @@ export type Database = {
           testemunha_3_sg: string | null
           testemunha_3_telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           assinatura_base64?: string | null
           atualizado_em?: string
@@ -564,18 +577,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'formularios_ido_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "formularios_ido_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'formularios_ido_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "formularios_ido_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -588,6 +601,7 @@ export type Database = {
           placa: string | null
           prefixo: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -616,6 +630,7 @@ export type Database = {
           id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           chamado_id: string
@@ -636,18 +651,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'historico_chamado_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "historico_chamado_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'historico_chamado_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "historico_chamado_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -657,6 +672,7 @@ export type Database = {
           chave: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           chave: string
@@ -677,6 +693,7 @@ export type Database = {
           mensagem: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           chamado_id: string
           criado_em?: string
@@ -693,11 +710,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'mensagens_internas_chamado_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "mensagens_internas_chamado_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -711,6 +728,7 @@ export type Database = {
           titulo: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -744,6 +762,7 @@ export type Database = {
           vale_unificado: boolean
           valor_parcela: number
         }
+        ComputedFields: never
         Insert: {
           aprovado_diretoria?: boolean | null
           aprovado_em?: string | null
@@ -770,11 +789,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'parcelas_vales_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "parcelas_vales_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -785,6 +804,7 @@ export type Database = {
           id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           chamado_id: string
           criado_em?: string
@@ -799,11 +819,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'participantes_chamado_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "participantes_chamado_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -823,6 +843,7 @@ export type Database = {
           tipo_usuario: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -859,21 +880,22 @@ export type Database = {
         Row: {
           atualizado_em: string
           criado_em: string
-          dados: Json
+          dados: NonNullable<Json>
           id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
           usuario_id: string
         }
         Update: {
           atualizado_em?: string
           criado_em?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
           usuario_id?: string
         }
@@ -888,6 +910,7 @@ export type Database = {
           nome: string
           registro: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -915,6 +938,7 @@ export type Database = {
           mensagem: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           chamado_id: string
           chamado_origem_id?: string | null
@@ -933,18 +957,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'respostas_chamado_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "respostas_chamado_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'respostas_chamado_chamado_origem_id_fkey'
-            columns: ['chamado_origem_id']
+            foreignKeyName: "respostas_chamado_chamado_origem_id_fkey"
+            columns: ["chamado_origem_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -963,6 +987,7 @@ export type Database = {
           vale_unificado: boolean
           valor_orcamento: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           chamado_id: string
@@ -993,11 +1018,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'solicitacoes_parcelamento_chamado_id_fkey'
-            columns: ['chamado_id']
+            foreignKeyName: "solicitacoes_parcelamento_chamado_id_fkey"
+            columns: ["chamado_id"]
             isOneToOne: false
-            referencedRelation: 'chamados'
-            referencedColumns: ['id']
+            referencedRelation: "chamados"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1028,22 +1053,25 @@ export type Database = {
           valor_parcela: number
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_coc: { Args: never; Returns: boolean }
-      is_dp: { Args: never; Returns: boolean }
-      is_juridico: { Args: never; Returns: boolean }
-      is_responsavel: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_coc: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_dp: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_juridico: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_responsavel: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_restricted_user: { Args: { p_user_id: string }; Returns: boolean }
-      is_secretaria_tecnica: { Args: never; Returns: boolean }
-      is_sinistro: { Args: never; Returns: boolean }
-      is_sos: { Args: never; Returns: boolean }
-      is_vistoriador: { Args: never; Returns: boolean }
+      is_secretaria_tecnica: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_sinistro: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_sos: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_vistoriador: { Args: Record<PropertyKey, never>; Returns: boolean }
       liberar_veiculo_manutencao: {
         Args: { p_id: string; p_status: string }
         Returns: undefined
       }
       marcar_chamados_pendentes_por_inatividade: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       ocultar_documento_manutencao: {
@@ -1132,6 +1160,14 @@ export type Database = {
         Args: { p_chamado_id: string }
         Returns: undefined
       }
+      treinamento_colisoes_por_mes: {
+        Args: { p_fim?: string; p_inicio?: string }
+        Returns: Json
+      }
+      treinamento_colisoes_ranking: {
+        Args: { p_fim?: string; p_inicio?: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1142,31 +1178,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -1175,23 +1213,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -1200,23 +1238,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -1225,36 +1263,36 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema['Enums']
+    | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema['CompositeTypes']
+    | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
@@ -1262,3 +1300,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

@@ -7,10 +7,12 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, x-treinamento-token, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, x-treinamento-token, content-type',
 }
 
-const TOKEN = Deno.env.get('TREINAMENTO_TOKEN') || 'Pux7YbYiuboLedfim9_3-UgN83oAJKnFXosM23QnC6Ql_JYR'
+const TOKEN =
+  Deno.env.get('TREINAMENTO_TOKEN') || 'Pux7YbYiuboLedfim9_3-UgN83oAJKnFXosM23QnC6Ql_JYR'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -37,7 +39,8 @@ Deno.serve(async (req: Request) => {
       d.setUTCFullYear(d.getUTCFullYear() - 1)
       inicio = d.toISOString().slice(0, 10)
     }
-    if (!isoOk(inicio) || !isoOk(fim)) return json({ error: 'inicio e fim devem ser YYYY-MM-DD' }, 400)
+    if (!isoOk(inicio) || !isoOk(fim))
+      return json({ error: 'inicio e fim devem ser YYYY-MM-DD' }, 400)
     if (inicio > fim) return json({ error: 'inicio posterior a fim' }, 400)
 
     const admin = createClient(

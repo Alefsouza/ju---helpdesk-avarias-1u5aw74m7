@@ -1680,6 +1680,10 @@ function EditDocModal({
   )
 }
 
+// Tipos de documento que nunca aparecem em "Anexos e Documentos" do detalhe do chamado
+// (valem para todos os perfis). Vales/Autorizações de Desconto ficam só em anexos internos / ValesAprovacao.
+const TIPOS_DOCUMENTO_OCULTOS_DETALHE = ['Espelho de Danos', 'Vale']
+
 export default function ChamadoDetalhes() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -5209,20 +5213,24 @@ export default function ChamadoDetalhes() {
         )}
 
         {(anexos.length > 0 ||
-          documentosChamado.filter((d) => d.tipo_documento !== 'Espelho de Danos').length > 0) && (
+          documentosChamado.filter(
+            (d) => !TIPOS_DOCUMENTO_OCULTOS_DETALHE.includes(d.tipo_documento),
+          ).length > 0) && (
           <div className="pt-3 border-t">
             <h3 className="text-xs font-bold text-slate-900 mb-2 uppercase tracking-wider flex items-center gap-1.5">
               Anexos e Documentos{' '}
               <Badge variant="secondary" className="px-1.5 py-0">
                 {anexos.length +
-                  documentosChamado.filter((d) => d.tipo_documento !== 'Espelho de Danos').length}
+                  documentosChamado.filter(
+                    (d) => !TIPOS_DOCUMENTO_OCULTOS_DETALHE.includes(d.tipo_documento),
+                  ).length}
               </Badge>
             </h3>
             <div className="flex flex-col gap-1.5">
               {[
                 ...anexos,
                 ...documentosChamado
-                  .filter((doc) => doc.tipo_documento !== 'Espelho de Danos')
+                  .filter((doc) => !TIPOS_DOCUMENTO_OCULTOS_DETALHE.includes(doc.tipo_documento))
                   .map((doc) => ({
                     id: doc.id,
                     url_arquivo: doc.arquivo_url || doc.orcamento_url,

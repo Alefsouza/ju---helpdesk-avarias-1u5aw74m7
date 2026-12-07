@@ -518,6 +518,7 @@ Deno.serve(async (req: Request) => {
       },
     )
   } catch (error: any) {
+    console.error('[desunificar-chamados] Respondendo 400:', error.message, error.stack)
     return new Response(JSON.stringify({ error: error.message }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

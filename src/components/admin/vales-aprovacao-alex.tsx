@@ -27,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 import { Link } from 'react-router-dom'
+import { buscarChamadosComParcelaExportada } from '@/services/valesExportadosService'
 
 const stripAccents = (str: string): string =>
   str
@@ -78,7 +79,32 @@ export function ValesAprovacaoAlex() {
         hasAlexValeAttachment(c.anexos_chamado_interno),
     )
 
-    setChamados(filtered)
+    // Regra de cobrança concluída: chamado com parcela de vale já exportada
+    // pelo DP (data_referencia anterior ao mês corrente) NÃO volta para esta
+    // fila, nem mesmo re-finalizado/reaberto/unificado. Aproveitamos para
+    // limpar o 'pendente' residual desses chamados (idempotente).
+    const idsExportados = await buscarChamadosComParcelaExportada(filtered.map((c: any) => c.id))
+
+    if (idsExportados === null) {
+      // Falha de leitura das parcelas: não bloqueia a fila por um erro nosso.
+      setChamados(filtered)
+      setLoading(false)
+      return
+    }
+
+    const limpezaStatus = filtered
+      .filter((c: any) => idsExportados.has(c.id) && c.status_aprovacao_alex === 'pendente')
+      .map((c: any) => c.id)
+
+    if (limpezaStatus.length > 0) {
+      supabase
+        .from('chamados')
+        .update({ status_aprovacao_alex: 'aprovado' })
+        .in('id', limpezaStatus)
+        .then(() => {})
+    }
+
+    setChamados(filtered.filter((c: any) => !idsExportados.has(c.id)))
     setLoading(false)
   }
 

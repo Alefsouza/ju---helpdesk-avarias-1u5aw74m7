@@ -90,6 +90,7 @@ import {
   tipoDocumentoAnexo,
   chamadoEstaEmRestricaoOuPendenteDesconto,
 } from '@/services/emailService'
+import { verificarParcelaExportada } from '@/services/valesExportadosService'
 
 type Chamado = any
 type Perfil = any
@@ -3863,10 +3864,19 @@ export default function ChamadoDetalhes() {
       currentUserProfile?.tipo_usuario === 'juridico' ||
       currentUserProfile?.departamento?.toLowerCase().includes('juridico')
 
+    // Regra de cobrança concluída: chamado com parcela de vale já exportada
+    // pelo DP (data_referencia anterior ao mês corrente) não entra em novo
+    // fluxo de aprovação (Claudinei ou Alex) nem regrava 'pendente' — a
+    // cobrança já foi concluída e o chamado não pode gerar cobrança duplicada.
+    const temParcelaExportada =
+      (await verificarParcelaExportada([id as string]))?.has(id as string) === true
+
     // 1) Se já tem fluxo do Claudinei ('aprovado' ou 'pendente'), NÃO enviar para o Alex nem recriar status_aprovacao_alex='pendente'
     // 2) Chamado finalizado por usuário do Jurídico com anexo de vale/autorização vai sempre para o Claudinei, nunca para o Alex
-    const isNewClaudineiFlow = !hasExistingClaudineiFlow && isJuridicoUser && hasClaudineiTrigger
-    const isAlexFlow = !hasExistingClaudineiFlow && !isJuridicoUser && hasAlexTrigger
+    const isNewClaudineiFlow =
+      !hasExistingClaudineiFlow && !temParcelaExportada && isJuridicoUser && hasClaudineiTrigger
+    const isAlexFlow =
+      !hasExistingClaudineiFlow && !temParcelaExportada && !isJuridicoUser && hasAlexTrigger
 
     const updatePayload: any = {
       atualizado_em: new Date().toISOString(),
@@ -4083,8 +4093,15 @@ export default function ChamadoDetalhes() {
         restricao_observacao: restricaoObservacao.trim(),
         restricao_aplicada_por: user.id,
         restricao_aplicada_em: nowIso,
-        status_aprovacao_claudinei: 'pendente',
         atualizado_em: nowIso,
+      }
+
+      // Regra de cobrança concluída: se o chamado já tem parcela de vale
+      // exportada/cobrada pelo DP, NÃO regrava 'pendente' — não volta para a
+      // fila de aprovação do Claudinei nem da diretoria.
+      const exportada = (await verificarParcelaExportada([id as string]))?.has(id as string)
+      if (!exportada) {
+        updatePayload.status_aprovacao_claudinei = 'pendente'
       }
 
       const { error: updateError } = await supabase

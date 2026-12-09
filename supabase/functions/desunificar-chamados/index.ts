@@ -8,6 +8,18 @@ const corsHeaders = {
     'authorization, x-client-info, x-supabase-client-platform, apikey, content-type',
 }
 
+/** 1º dia do mês corrente no fuso de São Paulo, como YYYY-MM-DD. */
+function primeiroDiaMesCorrenteSP(): string {
+  const iso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const [ano, mes] = iso.split('-')
+  return `${ano}-${mes}-01`
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -462,12 +474,31 @@ Deno.serve(async (req: Request) => {
     }
 
     // --- ATUALIZAR STATUS DOS CHAMADOS ---
-    // Origem volta para 'finalizado' com status_aprovacao_alex = 'pendente' (fluxo normal para recebimento de vale)
+    // Regra de cobrança concluída: se a origem já tem parcela de vale
+    // exportada/cobrada pelo DP (data_referencia anterior ao 1º dia do mês
+    // corrente, tz SP), NÃO volta para fila de aprovação (pendente) —
+    // a cobrança já foi concluída e não pode ser duplicada.
+    const { data: parcelaExportada, error: parcelaError } = await supabaseAdmin
+      .from('parcelas_vales')
+      .select('id')
+      .eq('chamado_id', origem_id)
+      .eq('status', 'ativo')
+      .lt('data_referencia', primeiroDiaMesCorrenteSP())
+      .limit(1)
+
+    if (parcelaError) {
+      console.error('desunificar-chamados: erro ao verificar parcelas exportadas:', parcelaError)
+    }
+
+    const temParcelaExportada = !parcelaError && (parcelaExportada?.length || 0) > 0
+
     const { error: updateOrigemError } = await supabaseAdmin
       .from('chamados')
       .update({
         status: 'finalizado',
-        status_aprovacao_alex: origem.status_aprovacao_alex || 'pendente',
+        ...(temParcelaExportada
+          ? {}
+          : { status_aprovacao_alex: origem.status_aprovacao_alex || 'pendente' }),
         descricao: descricaoRestauradaOrigem,
         unificado_em_chamado_id: null,
         atualizado_em: new Date().toISOString(),

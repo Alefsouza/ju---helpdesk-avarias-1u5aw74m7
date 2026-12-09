@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
 import { DocumentViewerModal } from '@/components/DocumentViewerModal'
+import { buscarChamadosComParcelaExportada } from '@/services/valesExportadosService'
 
 export default function AutorizacaoValesClaudinei() {
   const { user, profile } = useAuth()
@@ -115,7 +116,34 @@ export default function AutorizacaoValesClaudinei() {
       )
     })
 
-    setChamados(filtrados)
+    // Regra de cobrança concluída: chamado com parcela de vale já exportada
+    // pelo DP (data_referencia anterior ao mês corrente) NÃO volta para esta
+    // fila, nem mesmo re-finalizado/reaberto/unificado. Aproveitamos para
+    // limpar o 'pendente' residual desses chamados (idempotente).
+    const idsExportados = await buscarChamadosComParcelaExportada(filtrados.map((c: any) => c.id))
+
+    if (idsExportados === null) {
+      // Falha de leitura das parcelas: não bloqueia a fila por um erro nosso.
+      setChamados(filtrados)
+      setLoading(false)
+      return
+    }
+
+    const limpezaStatus = filtrados
+      .filter((c: any) => idsExportados.has(c.id) && c.status_aprovacao_claudinei === 'pendente')
+      .map((c: any) => c.id)
+
+    if (limpezaStatus.length > 0) {
+      supabase
+        .from('chamados')
+        .update({ status_aprovacao_claudinei: 'aprovado' })
+        .in('id', limpezaStatus)
+        .then(() => {})
+    }
+
+    const visiveis = filtrados.filter((c: any) => !idsExportados.has(c.id))
+
+    setChamados(visiveis)
     setLoading(false)
   }
 

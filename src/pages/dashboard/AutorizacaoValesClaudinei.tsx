@@ -58,64 +58,8 @@ export default function AutorizacaoValesClaudinei() {
     // 1. Possui documento do tipo 'Vale' em public.documentos, OU
     // 2. Possui anexo interno cujo nome de arquivo comece com "Vale" em public.anexos_chamado_interno, OU
     // 3. Está em restrição (em_restricao = true) vindo do Jurídico.
-    const [docsResult, anexosResult, restricaoResult] = await Promise.all([
-      supabase
-        .from('documentos')
-        .select('chamado_id')
-        .eq('tipo_documento', 'Vale')
-        .not('chamado_id', 'is', null),
-      supabase
-        .from('anexos_chamado_interno')
-        .select('chamado_id')
-        .ilike('nome_arquivo', 'Vale%')
-        .not('chamado_id', 'is', null),
-      supabase
-        .from('chamados')
-        .select('id')
-        .eq('status_aprovacao_claudinei', 'pendente')
-        .eq('em_restricao', true),
-    ])
-
-    if (docsResult.error) {
-      toast.error('Erro ao buscar documentos de autorização de vale')
-      setLoading(false)
-      return
-    }
-
-    if (anexosResult.error) {
-      toast.error('Erro ao buscar anexos de autorização de vale')
-      setLoading(false)
-      return
-    }
-
-    if (restricaoResult.error) {
-      toast.error('Erro ao buscar chamados em restrição')
-      setLoading(false)
-      return
-    }
-
-    const idsValesDocs = (docsResult.data || [])
-      .map((d: any) => d.chamado_id)
-      .filter((id): id is string => Boolean(id))
-
-    const idsAnexosVale = (anexosResult.data || [])
-      .map((a: any) => a.chamado_id)
-      .filter((id): id is string => Boolean(id))
-
-    const idsRestricao = (restricaoResult.data || [])
-      .map((c: any) => c.id)
-      .filter((id): id is string => Boolean(id))
-
-    const chamadosAlvoIds = Array.from(
-      new Set([...idsValesDocs, ...idsAnexosVale, ...idsRestricao]),
-    )
-
-    if (chamadosAlvoIds.length === 0) {
-      setChamados([])
-      setLoading(false)
-      return
-    }
-
+    // Lógica invertida (a URL .in() com ~664 ids estourava o limite do servidor):
+    // buscamos primeiro os chamados pendentes (são poucos) e filtramos no cliente.
     const { data, error } = await supabase
       .from('chamados')
       .select(
@@ -124,7 +68,6 @@ export default function AutorizacaoValesClaudinei() {
         anexos_chamado_interno!anexos_chamado_interno_chamado_id_fkey ( id, nome_arquivo, arquivo_url, criado_em )`,
       )
       .eq('status_aprovacao_claudinei', 'pendente')
-      .in('id', chamadosAlvoIds)
       .order('atualizado_em', { ascending: false })
 
     if (error) {
@@ -133,7 +76,46 @@ export default function AutorizacaoValesClaudinei() {
       return
     }
 
-    setChamados(data || [])
+    const pendentes = data || []
+
+    if (pendentes.length === 0) {
+      setChamados([])
+      setLoading(false)
+      return
+    }
+
+    const pendentesIds = pendentes.map((c: any) => c.id).filter(Boolean)
+
+    const { data: docsVale, error: docsError } = await supabase
+      .from('documentos')
+      .select('chamado_id')
+      .eq('tipo_documento', 'Vale')
+      .in('chamado_id', pendentesIds)
+
+    if (docsError) {
+      toast.error('Erro ao buscar documentos de autorização de vale')
+      setLoading(false)
+      return
+    }
+
+    const idsComDocVale = new Set(
+      (docsVale || [])
+        .map((d: any) => d.chamado_id)
+        .filter((id: string | null): id is string => Boolean(id)),
+    )
+
+    const filtrados = pendentes.filter((chamado: any) => {
+      // 1. Documento do tipo 'Vale'
+      if (idsComDocVale.has(chamado.id)) return true
+      // 3. Em restrição vindo do Jurídico
+      if (chamado.em_restricao) return true
+      // 2. Anexo interno cujo nome começa com "Vale"
+      return (chamado.anexos_chamado_interno || []).some((anexo: any) =>
+        (anexo.nome_arquivo || '').toLowerCase().startsWith('vale'),
+      )
+    })
+
+    setChamados(filtrados)
     setLoading(false)
   }
 

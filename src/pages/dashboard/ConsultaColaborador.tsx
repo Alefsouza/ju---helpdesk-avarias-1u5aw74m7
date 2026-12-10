@@ -45,6 +45,7 @@ type ConsultaRow = {
   valor_exportado: number | null
   proxima_parcela: string | null
   cobranca_status: string
+  tem_vale_anexos: boolean | null
 }
 
 const fmtData = (d?: string | null) =>
@@ -124,6 +125,16 @@ function etapaChamado(c: ConsultaRow): { label: string; cls: string } {
     return { label: 'No Jurídico', cls: 'bg-sky-100 text-sky-800' }
   }
   if (c.status_interno === 'AGUARDANDO_ALEX' || c.status_aprovacao_alex === 'pendente') {
+    // Se o chamado NÃO tem vale/autorização de desconto digitalizado (mesma
+    // qualificação da fila do Claudinei: documento tipo 'Vale', anexo interno
+    // "Vale%" ou em_restricao), ele NUNCA foi para o Alex — ainda falta a
+    // assinatura da autorização de desconto.
+    if (c.tem_vale_anexos !== true) {
+      return {
+        label: 'Pendente Assinatura da Autorização de Desconto',
+        cls: 'bg-amber-100 text-amber-800',
+      }
+    }
     return { label: 'Pendente aprovação - Alex', cls: 'bg-amber-100 text-amber-800' }
   }
   if (

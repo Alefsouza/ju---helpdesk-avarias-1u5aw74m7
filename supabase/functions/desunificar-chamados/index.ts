@@ -475,14 +475,16 @@ Deno.serve(async (req: Request) => {
 
     // --- ATUALIZAR STATUS DOS CHAMADOS ---
     // Regra de cobrança concluída: se a origem já tem parcela de vale
-    // exportada/cobrada pelo DP (data_referencia anterior ao 1º dia do mês
-    // corrente, tz SP), NÃO volta para fila de aprovação (pendente) —
-    // a cobrança já foi concluída e não pode ser duplicada.
+    // exportada/cobrada pelo DP (aprovado_diretoria = true E data_referencia
+    // anterior ao 1º dia do mês corrente, tz SP), NÃO volta para fila de
+    // aprovação (pendente) — a cobrança já foi concluída e não pode ser
+    // duplicada. Parcela sem aprovação da diretoria nunca é cobrada.
     const { data: parcelaExportada, error: parcelaError } = await supabaseAdmin
       .from('parcelas_vales')
       .select('id')
       .eq('chamado_id', origem_id)
       .eq('status', 'ativo')
+      .eq('aprovado_diretoria', true)
       .lt('data_referencia', primeiroDiaMesCorrenteSP())
       .limit(1)
 

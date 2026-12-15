@@ -1,19 +1,19 @@
 {
   "_versions": {
-    "verificar-inatividade-chamados": 10,
-    "unificar-chamados": 25,
-    "espelho-danos-intranet": 5,
-    "importar-frota-xlsx": 210,
-    "sinistros-resumo": 2,
-    "gerar-pdf": 57,
-    "enviar-email-chamado": 2,
-    "desunificar-chamados": 5,
-    "processar-documento-uazapi": 211,
-    "criar-chamado-vistoria": 14,
-    "manage-users": 16,
     "transferir-chamado": 17,
-    "sso-cerebro": 1,
+    "processar-documento-uazapi": 211,
+    "verificar-inatividade-chamados": 10,
     "treinamento-colisoes": 2,
-    "sync-external-registros": 8
+    "manage-users": 16,
+    "sync-external-registros": 8,
+    "unificar-chamados": 25,
+    "enviar-email-chamado": 2,
+    "importar-frota-xlsx": 210,
+    "sso-cerebro": 1,
+    "criar-chamado-vistoria": 14,
+    "sinistros-resumo": 2,
+    "desunificar-chamados": 6,
+    "gerar-pdf": 57,
+    "espelho-danos-intranet": 5
   }
 }

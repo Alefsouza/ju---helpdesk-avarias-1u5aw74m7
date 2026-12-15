@@ -4160,6 +4160,18 @@ export default function ChamadoDetalhes() {
         detalhes: `Restrição aplicada pelo Jurídico. Motivo: ${restricaoMotivo}. Observação: ${restricaoObservacao.trim()}`,
       })
 
+      // Encaminhamento para aprovação gravado no histórico como os demais
+      // fluxos (ação 'respondido', mensagem em detalhes). Só quando o chamado
+      // realmente voltou para a fila do Claudinei (sem parcela exportada).
+      if (!exportada) {
+        await supabase.from('historico_chamado').insert({
+          chamado_id: id as string,
+          usuario_id: user.id,
+          acao: 'respondido',
+          detalhes: 'Chamado encaminhado para aprovação do Claudinei (com restrição aplicada).',
+        })
+      }
+
       setChamado((prev: any) =>
         prev
           ? {

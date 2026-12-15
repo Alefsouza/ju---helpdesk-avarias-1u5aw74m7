@@ -3818,7 +3818,9 @@ export default function ChamadoDetalhes() {
     // Busca o estado mais recente do chamado no banco para garantir status_aprovacao_claudinei atual
     const { data: latestChamado } = await supabase
       .from('chamados')
-      .select('status_aprovacao_claudinei, status_aprovacao_alex, status_interno')
+      .select(
+        'status_aprovacao_claudinei, status_aprovacao_alex, status_interno, status_aprovacao, aprovacoes_diretoria',
+      )
       .eq('id', id as string)
       .single()
 
@@ -3826,6 +3828,16 @@ export default function ChamadoDetalhes() {
       latestChamado?.status_aprovacao_claudinei || chamado?.status_aprovacao_claudinei
     const hasExistingClaudineiFlow =
       claudineiStatus === 'aprovado' || claudineiStatus === 'pendente'
+
+    // Regra: após reprovação do vale pela diretoria (1 recusa de Sonia OU
+    // Leandro reprova de vez), se o chamado for finalizado novamente o fluxo
+    // de aprovação recomeça do zero — mesmo que já tenha passado pelo
+    // Claudinei antes. Detecta reprovação pelo status_aprovacao='reprovado'
+    // ou por qualquer entrada 'recusado' em aprovacoes_diretoria (JSONB).
+    const diretoriaReprovou =
+      latestChamado?.status_aprovacao === 'reprovado' ||
+      (Array.isArray(latestChamado?.aprovacoes_diretoria) &&
+        (latestChamado!.aprovacoes_diretoria as any[]).some((a: any) => a?.acao === 'recusado'))
 
     const { data: internalAnexos } = await supabase
       .from('anexos_chamado_interno')
@@ -3871,6 +3883,13 @@ export default function ChamadoDetalhes() {
     const temParcelaExportada =
       (await verificarParcelaExportada([id as string]))?.has(id as string) === true
 
+    // Recomeço do fluxo do Claudinei: chamado já passou pelo Claudinei
+    // ('aprovado'/'pendente'), a diretoria REPROVOU o vale e NÃO há parcela
+    // de vale já exportada pelo DP (a regra de cobrança concluída prevalece —
+    // se já foi cobrado, não recomeça o fluxo).
+    const restartClaudineiFlow =
+      hasExistingClaudineiFlow && diretoriaReprovou && !temParcelaExportada
+
     // 1) Se já tem fluxo do Claudinei ('aprovado' ou 'pendente'), NÃO enviar para o Alex nem recriar status_aprovacao_alex='pendente'
     // 2) Chamado finalizado por usuário do Jurídico com anexo de vale/autorização vai sempre para o Claudinei, nunca para o Alex
     const isNewClaudineiFlow =
@@ -3899,7 +3918,18 @@ export default function ChamadoDetalhes() {
       updatePayload.nome_motorista_cobranca = registro ? nomeCobranca.trim() : null
     }
 
-    if (hasExistingClaudineiFlow) {
+    if (restartClaudineiFlow) {
+      // Reprovado pela diretoria e finalizado de novo: o fluxo de aprovação
+      // RECOMEÇA do zero — volta para a fila do Claudinei e limpa o estado
+      // anterior da diretoria (aprovações/recusas em aprovacoes_diretoria).
+      // A regra de cobrança concluída (parcela já exportada) prevalece: nesse
+      // caso mantém o estado e não recomeça o fluxo.
+      updatePayload.status_aprovacao_claudinei = 'pendente'
+      updatePayload.status_aprovacao_alex = null
+      updatePayload.status_aprovacao = 'pendente'
+      updatePayload.aprovacoes_diretoria = []
+      updatePayload.status_interno = 'aguardando_claudinei'
+    } else if (hasExistingClaudineiFlow) {
       // O chamado já seguiu ou está seguindo o fluxo do Claudinei.
       // Manter status_interno e status_aprovacao_claudinei existentes; nunca gravar/recriar status_aprovacao_alex='pendente'.
       // Se status_aprovacao_alex tiver ficado pendente indevidamente antes, limpa para null.
@@ -3932,15 +3962,17 @@ export default function ChamadoDetalhes() {
       return
     }
 
-    if (!isNewClaudineiFlow) {
+    if (restartClaudineiFlow) {
+      // Histórico do recomeço do fluxo: ação 'respondido' (existente), sem
+      // precisar estender a constraint historico_chamado_acao_check.
       await supabase.from('historico_chamado').insert({
-        chamado_id: id,
-        acao: 'finalizado',
-        usuario_id: user?.id,
+        chamado_id: id as string,
+        acao: 'respondido',
+        usuario_id: user?.id as string,
+        detalhes:
+          'Vale reprovado pela diretoria anteriormente: chamado finalizado novamente e fluxo de aprovação recomeçado do zero — encaminhado para nova aprovação do Claudinei (aprovações/recusas anteriores da diretoria foram limpas).',
       })
-    }
-
-    if (isNewClaudineiFlow) {
+    } else if (isNewClaudineiFlow) {
       await supabase.from('historico_chamado').insert({
         chamado_id: id as string,
         acao: 'respondido',
@@ -3976,17 +4008,27 @@ export default function ChamadoDetalhes() {
               updatePayload.status_aprovacao_claudinei !== undefined
                 ? updatePayload.status_aprovacao_claudinei
                 : prev.status_aprovacao_claudinei,
+            status_aprovacao:
+              updatePayload.status_aprovacao !== undefined
+                ? updatePayload.status_aprovacao
+                : prev.status_aprovacao,
+            aprovacoes_diretoria:
+              updatePayload.aprovacoes_diretoria !== undefined
+                ? updatePayload.aprovacoes_diretoria
+                : prev.aprovacoes_diretoria,
           }
         : prev,
     )
 
     setCompleting(false)
     toast.success(
-      isNewClaudineiFlow
-        ? 'Chamado encaminhado para aprovação do Claudinei.'
-        : isAlexFlow
-          ? 'Chamado finalizado e enviado para aprovação do Alex.'
-          : 'Chamado finalizado com sucesso',
+      restartClaudineiFlow
+        ? 'Chamado finalizado e fluxo de aprovação recomeçado: encaminhado novamente para aprovação do Claudinei.'
+        : isNewClaudineiFlow
+          ? 'Chamado encaminhado para aprovação do Claudinei.'
+          : isAlexFlow
+            ? 'Chamado finalizado e enviado para aprovação do Alex.'
+            : 'Chamado finalizado com sucesso',
     )
   }
 

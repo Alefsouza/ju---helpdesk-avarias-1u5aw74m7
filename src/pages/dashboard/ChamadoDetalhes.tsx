@@ -91,6 +91,7 @@ import {
   chamadoEstaEmRestricaoOuPendenteDesconto,
 } from '@/services/emailService'
 import { verificarParcelaExportada } from '@/services/valesExportadosService'
+import { dispararEmailChamadoComVales } from '@/services/emailValesService'
 
 type Chamado = any
 type Perfil = any
@@ -4030,6 +4031,16 @@ export default function ChamadoDetalhes() {
             ? 'Chamado finalizado e enviado para aprovação do Alex.'
             : 'Chamado finalizado com sucesso',
     )
+
+    // E-mail automático para Alef: chamado finalizado com 2 (dois) ou mais
+    // Vales ativos — analisar se ambos devem ser cobrados ou se um deles deve
+    // ser cancelado. Fire-and-forget: erro é só logado, nunca quebra a
+    // finalização do chamado.
+    dispararEmailChamadoComVales({
+      chamadoId: id as string,
+      chamado,
+      finalizadoPorNome: currentUserProfile?.nome_completo || user?.email || 'Usuário do sistema',
+    })
   }
 
   // Confirma a finalização a partir do modal de cobrança (Jurídico) — campos opcionais

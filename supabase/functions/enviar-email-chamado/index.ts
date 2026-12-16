@@ -71,9 +71,11 @@ Deno.serve(async (req: Request) => {
 
     const isTeste = body.tipo === 'teste'
     const codigoExibicao = body.numero || body.codigo || ''
-    const assunto = isTeste
-      ? `[TESTE] Novo Chamado ${body.chamadoId || ''} — ${body.titulo || ''}`
-      : `Anexo de Vale/Autorização de Desconto — Chamado ${codigoExibicao} — ${body.solicitante || body.criadoPor || 'Sistema'}`
+    const assunto = body.assunto
+      ? String(body.assunto)
+      : isTeste
+        ? `[TESTE] Novo Chamado ${body.chamadoId || ''} — ${body.titulo || ''}`
+        : `Anexo de Vale/Autorização de Desconto — Chamado ${codigoExibicao} — ${body.solicitante || body.criadoPor || 'Sistema'}`
 
     const html = body.html || montarHtml(body, isTeste)
     const text = body.text || montarTexto(body, isTeste)

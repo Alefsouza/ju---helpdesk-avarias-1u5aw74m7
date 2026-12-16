@@ -301,12 +301,13 @@ export default function ValesAprovadosDP() {
 
     let parcelaSequenceMap = new Map<string, Map<string, number>>()
     let parcelaIdSequenceMap = new Map<string, string>() // p.id -> "1/15" ou "1/1" etc.
+    let parcelaTotalByParcelaId = new Map<string, number>() // p.id -> total de parcelas ativas do MESMO vale (denominador)
     const CHAMADO_EXCECAO_DUPLO_VALE = 'f60a678a-f533-4135-88df-bd104fd38c1f'
 
     if (chamadoIds.length > 0) {
       const { data: allParcelas } = await supabase
         .from('parcelas_vales')
-        .select('id, chamado_id, data_referencia, valor_parcela')
+        .select('id, chamado_id, data_referencia, valor_parcela, criado_em')
         .eq('status', 'ativo')
         .in('chamado_id', chamadoIds)
         .order('data_referencia', { ascending: true })
@@ -318,45 +319,53 @@ export default function ValesAprovadosDP() {
           arr.push(ap)
           byChamado.set(ap.chamado_id, arr)
         }
+        // Cada vale é gravado em um lote único (todas as parcelas do mesmo vale
+        // compartilham o mesmo criado_em). Isso permite calcular o denominador
+        // do badge pela contagem de parcelas ATIVAS do MESMO vale, em vez da
+        // quantidade_parcelas da Solicitação de Parcelamento — que pertence a
+        // outro vale quando o chamado tem mais de um (ex.: OS 325205, carro
+        // 51210: 15x de R$ 5.200 + 1x de R$ 109,49 cancelada, mostrava '3/1').
         for (const [cid, items] of byChamado.entries()) {
-          if (cid === CHAMADO_EXCECAO_DUPLO_VALE) {
-            // Exceção pontual: chamado com 2 vales ativos
-            // Vale 1: Parcela única de R$ 88,22 -> "1/1"
-            // Vale 2: 15 parcelas de R$ 265,33/265,38 -> "1/15", "2/15", ... "15/15"
-            const parcelas88 = items.filter(
-              (it) => Math.abs(Number(it.valor_parcela) - 88.22) < 0.01,
-            )
-            const parcelas3980 = items.filter(
-              (it) => Math.abs(Number(it.valor_parcela) - 88.22) >= 0.01,
-            )
+          // Agrupa por lote de gravação (criado_em) e ordena por referência
+          const lotes = new Map<string, any[]>()
+          for (const it of items) {
+            const key = it.criado_em || 'sem-lote'
+            const arr = lotes.get(key) || []
+            arr.push(it)
+            lotes.set(key, arr)
+          }
 
-            parcelas88.forEach((it, idx) => {
-              parcelaIdSequenceMap.set(it.id, `${idx + 1}/${parcelas88.length}`)
-            })
-            parcelas3980.forEach((it, idx) => {
-              parcelaIdSequenceMap.set(it.id, `${idx + 1}/${parcelas3980.length}`)
-            })
-          } else if (cid === 'ee19a40c-0f5c-4bd1-95cc-8c894c93b2d9') {
-            // Exceção pontual: chamado PIA 002082026/201 (Carro 51210) com 2 vales ativos
-            // Vale 1: Parcela única de R$ 147,05 -> "1/1"
-            // Vale 2: 17 parcelas de R$ 305,88 / 305,92 -> "1/17", "2/17", ... "17/17"
-            const parcelas147 = items.filter(
-              (it) => Math.abs(Number(it.valor_parcela) - 147.05) < 0.01,
-            )
-            const parcelas5200 = items.filter(
-              (it) => Math.abs(Number(it.valor_parcela) - 147.05) >= 0.01,
-            )
+          const isExcecaoDuploVale =
+            cid === CHAMADO_EXCECAO_DUPLO_VALE || cid === 'ee19a40c-0f5c-4bd1-95cc-8c894c93b2d9'
 
-            parcelas147.forEach((it, idx) => {
-              parcelaIdSequenceMap.set(it.id, `${idx + 1}/${parcelas147.length}`)
-            })
-            parcelas5200.forEach((it, idx) => {
-              parcelaIdSequenceMap.set(it.id, `${idx + 1}/${parcelas5200.length}`)
-            })
-          } else {
+          // Um único lote: sequência 1..N do vale inteiro (comportamento original)
+          if (lotes.size <= 1 && !isExcecaoDuploVale) {
             const seqMap = new Map<string, number>()
             items.forEach((it, idx) => seqMap.set(it.data_referencia, idx + 1))
             parcelaSequenceMap.set(cid, seqMap)
+            continue
+          }
+
+          // Vários lotes no mesmo chamado (mais de um vale): numera cada vale
+          // separadamente — o denominador é a contagem de parcelas ativas daquele vale.
+          const ordered = Array.from(lotes.values()).sort(
+            (a, b) =>
+              new Date(a[0].criado_em || 0).getTime() - new Date(b[0].criado_em || 0).getTime(),
+          )
+          for (const lote of ordered) {
+            const seqMap = new Map<string, number>()
+            lote.forEach((it, idx) => seqMap.set(it.data_referencia, idx + 1))
+            parcelaSequenceMap.set(cid, parcelaSequenceMap.get(cid) || new Map<string, number>())
+            const mapDoChamado = parcelaSequenceMap.get(cid)!
+            lote.forEach((it) =>
+              mapDoChamado.set(it.data_referencia, seqMap.get(it.data_referencia)!),
+            )
+          }
+          // Guarda também o tamanho do lote de cada parcela (para o denominador do badge)
+          for (const lote of ordered) {
+            for (const it of lote) {
+              parcelaTotalByParcelaId.set(it.id, lote.length)
+            }
           }
         }
       }
@@ -471,9 +480,14 @@ export default function ValesAprovadosDP() {
 
       const seqMap = parcelaSequenceMap.get(p.chamado_id)
       const currentParcela = seqMap ? seqMap.get(p.data_referencia) : null
-      const totalFromSolicitacao = solicitacaoData?.quantidade_parcelas || null
+      // Denominador: contagem de parcelas ativas DO MESMO vale (lote com mesmo
+      // criado_em). Só cai para a quantidade_parcelas da Solicitação se o vale
+      // não tiver lote identificado (raro, legado) — nunca quando o chamado tem
+      // mais de um vale.
       const totalFromSequence = seqMap ? seqMap.size : null
-      const totalParcelas = totalFromSolicitacao || totalFromSequence || null
+      const totalMesmoVale = parcelaTotalByParcelaId.get(p.id) || null
+      const totalFromSolicitacao = solicitacaoData?.quantidade_parcelas || null
+      const totalParcelas = totalMesmoVale || totalFromSequence || totalFromSolicitacao || null
       const parcelaInfo =
         parcelaIdSequenceMap.get(p.id) ||
         (currentParcela && totalParcelas ? `${currentParcela}/${totalParcelas}` : '')

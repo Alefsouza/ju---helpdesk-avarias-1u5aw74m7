@@ -46,6 +46,8 @@ type ConsultaRow = {
   proxima_parcela: string | null
   cobranca_status: string
   tem_vale_anexos: boolean | null
+  tem_vale_anexo_interno: boolean | null
+  valor_orcamento: number | null
 }
 
 const fmtData = (d?: string | null) =>
@@ -129,7 +131,8 @@ function etapaChamado(c: ConsultaRow): { label: string; cls: string } {
     // qualificação da fila do Claudinei: documento tipo 'Vale', anexo interno
     // "Vale%" ou em_restricao), ele NUNCA foi para o Alex — ainda falta a
     // assinatura da autorização de desconto.
-    if (c.tem_vale_anexos !== true) {
+    // Sem Vale/Autorização anexado em anexos internos não há vale a aprovar.
+    if (c.tem_vale_anexos !== true || c.tem_vale_anexo_interno !== true) {
       return {
         label: 'Pendente Assinatura da Autorização de Desconto',
         cls: 'bg-amber-100 text-amber-800',
@@ -343,7 +346,13 @@ export default function ConsultaColaborador() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {c.cobranca_status === 'cobrado' ? (
+                        {c.tem_vale_anexo_interno !== true ? (
+                          // Sem Vale anexado em anexos internos não há cobrança: mostra só
+                          // o valor do orçamento anexado (ex.: PIA 002102026/091, carro 51201).
+                          <div className="text-xs text-muted-foreground">
+                            Não existe vale • Valor do orçamento: {fmtBRL(c.valor_orcamento)}
+                          </div>
+                        ) : c.cobranca_status === 'cobrado' ? (
                           <div className="space-y-1">
                             <Badge className="bg-green-100 text-green-800 border-transparent">
                               Cobrança em andamento

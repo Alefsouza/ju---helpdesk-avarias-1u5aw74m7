@@ -65,6 +65,21 @@ const fmtCompetencia = (d?: string | null) => {
   return m ? `${m[2]}/${m[1]}` : null
 }
 
+// Cobrança concluída: TODAS as parcelas ativas já foram exportadas ao DP e não
+// sobrou NENHUMA pendente. Mesmo cálculo do resumoParcelas: pendente =
+// valor_parcelas − valor_exportado (o RPC já aplica o critério 0.0.990 —
+// parcela ativa + aprovado_diretoria=true + data_referencia < 1º dia do mês
+// corrente, tz America/Sao_Paulo). Ex.: carro 51580 OS 0332725 (3x ref.
+// 09–11/2026) e carro 51223 OS 326453 (1x ref. 10/2026), todas exportadas.
+const cobrancaConcluida = (
+  c: Pick<ConsultaRow, 'parcelas_ativas' | 'valor_parcelas' | 'valor_exportado'>,
+) => {
+  const qtd = Number(c.parcelas_ativas) || 0
+  const total = Number(c.valor_parcelas) || 0
+  const pendente = Math.max(0, Math.round((total - Number(c.valor_exportado) || 0) * 100) / 100)
+  return qtd > 0 && total > 0 && pendente <= 0
+}
+
 // Resumo das parcelas: "N parcelas de R$ X • Pendente: R$ Y • Falta(m) ..."
 // - valor_parcelas vem do RPC como o TOTAL (soma das parcelas ativas/não pagas)
 // - valor_exportado/parcelas_pendentes/pendente_primeira/pendente_ultima vêm do RPC
@@ -353,12 +368,22 @@ export default function ConsultaColaborador() {
                             Não existe vale • Valor do orçamento: {fmtBRL(c.valor_orcamento)}
                           </div>
                         ) : c.cobranca_status === 'cobrado' ? (
-                          <div className="space-y-1">
-                            <Badge className="bg-green-100 text-green-800 border-transparent">
-                              Cobrança em andamento
+                          cobrancaConcluida(c) ? (
+                            // Todas as parcelas ativas já exportadas ao DP e nenhuma
+                            // pendente: badge verde escuro, sem resumo.
+                            <Badge className="bg-green-800 text-white border-transparent">
+                              Cobrança concluída
                             </Badge>
-                            <div className="text-xs text-muted-foreground">{resumoParcelas(c)}</div>
-                          </div>
+                          ) : (
+                            <div className="space-y-1">
+                              <Badge className="bg-green-100 text-green-800 border-transparent">
+                                Cobrança em andamento
+                              </Badge>
+                              <div className="text-xs text-muted-foreground">
+                                {resumoParcelas(c)}
+                              </div>
+                            </div>
+                          )
                         ) : Number(c.parcelas_ativas) > 0 && Number(c.valor_parcelas) > 0 ? (
                           // Sem parcela exportada ao DP ainda, mas com parcelas ativas:
                           // mostra o valor que o colaborador terá que pagar (ex.: PIA

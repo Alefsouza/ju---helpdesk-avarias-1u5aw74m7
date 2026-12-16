@@ -350,6 +350,16 @@ export default function ConsultaColaborador() {
                             </Badge>
                             <div className="text-xs text-muted-foreground">{resumoParcelas(c)}</div>
                           </div>
+                        ) : Number(c.parcelas_ativas) > 0 && Number(c.valor_parcelas) > 0 ? (
+                          // Sem parcela exportada ao DP ainda, mas com parcelas ativas:
+                          // mostra o valor que o colaborador terá que pagar (ex.: PIA
+                          // 002092026/099 — 3x R$ 267,11, competências 12/2026 → 02/2027).
+                          <div className="space-y-1">
+                            <Badge className="bg-amber-100 text-amber-800 border-transparent">
+                              Aguardando 1ª cobrança
+                            </Badge>
+                            <div className="text-xs text-muted-foreground">{resumoParcelas(c)}</div>
+                          </div>
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
                         )}

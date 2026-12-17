@@ -33,6 +33,12 @@ import { isDuplicateTicket, cn } from '@/lib/utils'
 import { useJuridicoTeam } from '@/hooks/use-juridico-team'
 import { isMariaJuridico, isLuizJuridico } from '@/lib/juridico-access'
 import {
+  GARAGENS_SISTEMA,
+  type FiltroGaragem,
+  getGaragensDoUsuario,
+  isUsuarioMultiGaragem,
+} from '@/services/multiGaragemService'
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -95,6 +101,23 @@ export default function MeusAtendimentos() {
   const isRaquelSinistro = user?.email === RAQUEL_SINISTRO_EMAIL
   const userGaragem = profile?.garagem?.trim() || null
   const shouldFilterByGaragem = isSinistro && !isRaquelSinistro
+
+  // Multi-garagem (Erinaldo): dropdown Todas/Cursino/Sapopemba, só para quem atende as duas
+  const garagensDoUsuario = getGaragensDoUsuario(user?.email)
+  const isMultiGaragem = isUsuarioMultiGaragem(user?.email)
+  const [filtroGaragem, setFiltroGaragem] = useState<FiltroGaragem>('Todas')
+  const garagensFiltro = isMultiGaragem
+    ? filtroGaragem === 'Todas'
+      ? garagensDoUsuario
+      : [filtroGaragem]
+    : null
+  const garagemQueryFiltro =
+    garagensFiltro && garagensFiltro.length > 0
+      ? garagensFiltro.map((g) => (g || '').trim().toLowerCase())
+      : null
+  const normalizarGaragem = (v: string | null | undefined) => (v || '').trim().toLowerCase()
+  const garagemNoFiltro = (garagem: string | null | undefined) =>
+    !garagemQueryFiltro || garagemQueryFiltro.includes(normalizarGaragem(garagem))
 
   // Refs para manter dados atualizados sem causar re-subscrição no realtime
   const loadedChamadoIdsRef = useRef<Set<string>>(new Set())
@@ -214,7 +237,7 @@ export default function MeusAtendimentos() {
           .order('criado_em', { ascending: false })
 
         if (shouldFilterByGaragem) {
-          if (!userGaragem) {
+          if (!userGaragem && !isMultiGaragem) {
             setChamados([])
             loadedChamadosRef.current = []
             loadedChamadoIdsRef.current = new Set()
@@ -223,8 +246,15 @@ export default function MeusAtendimentos() {
             isInitialLoadRef.current = false
             return
           }
-          // Chamados da garagem OU em que o usuário é o responsável designado (independe da garagem)
-          query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user.id}`)
+          if (garagensFiltro && garagensFiltro.length > 0) {
+            // Chamados de qualquer garagem permitida OU em que o usuário é o responsável designado
+            const orParts = garagensFiltro.map((g) => `garagem.eq."${g}"`)
+            orParts.push(`responsavel_id.eq.${user.id}`)
+            query = query.or(orParts.join(','))
+          } else if (userGaragem) {
+            // Chamados da garagem OU em que o usuário é o responsável designado (independe da garagem)
+            query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user.id}`)
+          }
         }
 
         if (
@@ -267,7 +297,7 @@ export default function MeusAtendimentos() {
               : c.responsavel_id === user.id
             const isMyGaragem =
               !!userGaragem && (c.garagem || '').trim().toLowerCase() === userGaragem.toLowerCase()
-            return isMine || isMyGaragem
+            return isMine || isMyGaragem || garagemNoFiltro(c.garagem)
           }
           return true
         })
@@ -444,6 +474,9 @@ export default function MeusAtendimentos() {
       profile,
       shouldFilterByGaragem,
       userGaragem,
+      isMultiGaragem,
+      garagensFiltro,
+      garagemQueryFiltro,
       isJuridicoTeamMember,
       juridicoUserIds,
       isSinistro,
@@ -489,8 +522,11 @@ export default function MeusAtendimentos() {
       // Se usuário tem filtro de garagem, checar se bate com a garagem (ou se é o responsável designado)
       if (shouldFilterByGaragem && userGaragem) {
         const recGaragem = (targetRecord.garagem || '').trim().toLowerCase()
+        const garagensLower = garagensFiltro?.map(normalizarGaragem)
         const isResponsavel = targetRecord.responsavel_id === user?.id
-        if (recGaragem !== userGaragem.toLowerCase() && !isResponsavel) return false
+        const garagemOk =
+          !garagensLower || garagensLower.length === 0 || garagensLower.includes(recGaragem)
+        if (!garagemOk && recGaragem !== userGaragem.toLowerCase() && !isResponsavel) return false
       }
 
       // Se usuário for jurídico/dp/alex
@@ -542,6 +578,8 @@ export default function MeusAtendimentos() {
     profile,
     shouldFilterByGaragem,
     userGaragem,
+    isMultiGaragem,
+    garagensFiltro,
     isJuridicoTeamMember,
     juridicoUserIds,
     triggerDebouncedRefetch,
@@ -558,11 +596,17 @@ export default function MeusAtendimentos() {
           .not('situacao_processo', 'is', null)
 
         if (shouldFilterByGaragem) {
-          if (!userGaragem) {
+          if (!userGaragem && !isMultiGaragem) {
             setSituacaoOptions([])
             return
           }
-          query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user.id}`)
+          if (garagensFiltro && garagensFiltro.length > 0) {
+            const orParts = garagensFiltro.map((g) => `garagem.eq."${g}"`)
+            orParts.push(`responsavel_id.eq.${user.id}`)
+            query = query.or(orParts.join(','))
+          } else if (userGaragem) {
+            query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user.id}`)
+          }
         }
 
         if (
@@ -603,7 +647,7 @@ export default function MeusAtendimentos() {
     }
 
     fetchSituacaoOptions()
-  }, [user, profile, juridicoUserIds, alexUserId])
+  }, [user, profile, juridicoUserIds, alexUserId, garagensFiltro])
 
   const handleReabrir = async (chamadoId: string) => {
     setCompletingId(chamadoId)
@@ -847,6 +891,30 @@ export default function MeusAtendimentos() {
             </SelectContent>
           </Select>
         </div>
+        {isMultiGaragem && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-slate-500">Garagem</span>
+            <Select
+              value={filtroGaragem}
+              onValueChange={(value) => setFiltroGaragem(value as FiltroGaragem)}
+            >
+              <SelectTrigger
+                className="w-full sm:w-44 bg-white shadow-sm"
+                aria-label="Filtrar por garagem"
+              >
+                <SelectValue placeholder="Garagem" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Todas">Todas</SelectItem>
+                {GARAGENS_SISTEMA.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-slate-500">Orçamento</span>
           <Select value={orcamentoFilter} onValueChange={setOrcamentoFilter}>
@@ -860,6 +928,30 @@ export default function MeusAtendimentos() {
             </SelectContent>
           </Select>
         </div>
+        {isMultiGaragem && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-slate-500">Garagem</span>
+            <Select
+              value={filtroGaragem}
+              onValueChange={(value) => setFiltroGaragem(value as FiltroGaragem)}
+            >
+              <SelectTrigger
+                className="w-full sm:w-48 bg-white shadow-sm"
+                aria-label="Filtrar por garagem"
+              >
+                <SelectValue placeholder="Garagem" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Todas">Todas</SelectItem>
+                {GARAGENS_SISTEMA.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-1.5 -mt-2">

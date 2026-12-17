@@ -26,6 +26,12 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn, isDuplicateTicket } from '@/lib/utils'
+import {
+  GARAGENS_SISTEMA,
+  type FiltroGaragem,
+  getGaragensDoUsuario,
+  isUsuarioMultiGaragem,
+} from '@/services/multiGaragemService'
 
 export default function ChamadosAbertos() {
   const { user, profile } = useAuth()
@@ -48,6 +54,22 @@ export default function ChamadosAbertos() {
   const userGaragem = profile?.garagem?.trim() || null
   const shouldFilterByGaragem = !isRaquelSinistro
 
+  // Multi-garagem (Erinaldo): dropdown Todas/Cursino/Sapopemba, só para quem atende as duas
+  const garagensDoUsuario = getGaragensDoUsuario(user?.email)
+  const isMultiGaragem = isUsuarioMultiGaragem(user?.email)
+  const [filtroGaragem, setFiltroGaragem] = useState<FiltroGaragem>('Todas')
+  const garagensFiltro = isMultiGaragem
+    ? filtroGaragem === 'Todas'
+      ? garagensDoUsuario
+      : [filtroGaragem]
+    : null
+  const normalizarGaragem = (v: string | null | undefined) => (v || '').trim().toLowerCase()
+  const garagemNoFiltro = (garagem: string | null | undefined) => {
+    if (!garagensFiltro) return true
+    const g = normalizarGaragem(garagem)
+    return garagensFiltro.some((per) => normalizarGaragem(per) === g)
+  }
+
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300)
     return () => clearTimeout(timer)
@@ -65,13 +87,20 @@ export default function ChamadosAbertos() {
         .eq('status', 'aberto')
 
       if (shouldFilterByGaragem) {
-        if (!userGaragem) {
+        if (!userGaragem && !isMultiGaragem) {
           setChamados([])
           setLoading(false)
           return
         }
-        // Chamados da garagem OU em que o usuário é o responsável designado (independe da garagem)
-        query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user?.id}`)
+        if (garagensFiltro && garagensFiltro.length > 0) {
+          // Chamados de qualquer garagem permitida OU em que o usuário é o responsável designado
+          const orParts = garagensFiltro.map((g) => `garagem.eq."${g}"`)
+          orParts.push(`responsavel_id.eq.${user?.id}`)
+          query = query.or(orParts.join(','))
+        } else if (userGaragem) {
+          // Chamados da garagem OU em que o usuário é o responsável designado (independe da garagem)
+          query = query.or(`garagem.eq."${userGaragem}",responsavel_id.eq.${user?.id}`)
+        }
       }
 
       if (profile?.tipo_usuario === 'sinistro') {
@@ -140,7 +169,7 @@ export default function ChamadosAbertos() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [profile?.tipo_usuario, shouldFilterByGaragem, userGaragem])
+  }, [profile?.tipo_usuario, shouldFilterByGaragem, userGaragem, garagensFiltro])
 
   const handlePegarChamado = async (chamadoId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation()
@@ -252,6 +281,27 @@ export default function ChamadosAbertos() {
           />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
+          {isMultiGaragem && (
+            <Select
+              value={filtroGaragem}
+              onValueChange={(value) => setFiltroGaragem(value as FiltroGaragem)}
+            >
+              <SelectTrigger
+                className="w-full sm:w-[140px] bg-white shadow-sm"
+                aria-label="Filtrar por garagem"
+              >
+                <SelectValue placeholder="Garagem" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Todas">Todas</SelectItem>
+                {GARAGENS_SISTEMA.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Input
             type="date"
             className="bg-white shadow-sm w-full sm:w-[150px]"

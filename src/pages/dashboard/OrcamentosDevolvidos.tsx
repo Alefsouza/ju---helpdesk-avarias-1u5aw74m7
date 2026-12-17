@@ -25,6 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  GARAGENS_SISTEMA,
+  type FiltroGaragem,
+  getGaragensDoUsuario,
+  isUsuarioMultiGaragem,
+} from '@/services/multiGaragemService'
 
 export default function OrcamentosDevolvidos() {
   const { user, profile } = useAuth()
@@ -44,6 +50,16 @@ export default function OrcamentosDevolvidos() {
     () => searchParams.get('situacao') || 'Todos',
   )
   const [situacaoOptions, setSituacaoOptions] = useState<string[]>([])
+
+  // Multi-garagem (Erinaldo): dropdown Todas/Cursino/Sapopemba, só para quem atende as duas
+  const garagensDoUsuario = getGaragensDoUsuario(user?.email)
+  const isMultiGaragem = isUsuarioMultiGaragem(user?.email)
+  const [filtroGaragem, setFiltroGaragem] = useState<FiltroGaragem>('Todas')
+  const garagensFiltro = isMultiGaragem
+    ? filtroGaragem === 'Todas'
+      ? garagensDoUsuario
+      : [filtroGaragem]
+    : null
 
   const isSinistro = profile?.tipo_usuario === 'sinistro'
   const RAQUEL_SINISTRO_EMAIL = 'raquel.santos@viasudeste.com'
@@ -182,12 +198,16 @@ export default function OrcamentosDevolvidos() {
         .order('atualizado_em', { ascending: false })
 
       if (shouldFilterByGaragem) {
-        if (!userGaragem) {
+        if (!userGaragem && !isMultiGaragem) {
           setChamados([])
           setLoading(false)
           return
         }
-        query = query.eq('garagem', userGaragem)
+        if (garagensFiltro && garagensFiltro.length > 0) {
+          query = query.in('garagem', [...garagensFiltro])
+        } else if (userGaragem) {
+          query = query.eq('garagem', userGaragem)
+        }
       }
 
       const { data: chamadosData, error: chamadosErr } = await query
@@ -265,7 +285,7 @@ export default function OrcamentosDevolvidos() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [user, profile?.tipo_usuario])
+  }, [user, profile?.tipo_usuario, garagensFiltro])
 
   const navigateToDetails = (id: string) => navigate(`/dashboard/chamados/${id}`)
 
@@ -353,6 +373,30 @@ export default function OrcamentosDevolvidos() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
+        {isMultiGaragem && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-slate-500">Garagem</span>
+            <Select
+              value={filtroGaragem}
+              onValueChange={(value) => setFiltroGaragem(value as FiltroGaragem)}
+            >
+              <SelectTrigger
+                className="w-full sm:w-44 bg-white shadow-sm"
+                aria-label="Filtrar por garagem"
+              >
+                <SelectValue placeholder="Garagem" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Todas">Todas</SelectItem>
+                {GARAGENS_SISTEMA.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         {situacaoOptions.length > 0 && (
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-slate-500">Situação do Processo</span>

@@ -37,6 +37,21 @@ const stripAccents = (str: string): string =>
 
 const ALEX_VALE_KEYWORDS = ['vale', 'autorizacao', 'escaneado']
 
+// Diretoria já aprovou 2/2 (duas entradas com status de aprovado no array)?
+const diretoriaAprovou2de2 = (aprovacoes: any): boolean => {
+  let lista: any[] = []
+  if (Array.isArray(aprovacoes)) {
+    lista = aprovacoes
+  } else if (typeof aprovacoes === 'string') {
+    try {
+      lista = JSON.parse(aprovacoes || '[]')
+    } catch {
+      return false
+    }
+  }
+  return lista.filter((a: any) => a?.acao === 'aprovado' || !a?.acao).length >= 2
+}
+
 const hasAlexValeAttachment = (anexos: any[]): boolean => {
   if (!Array.isArray(anexos)) return false
   return anexos.some((anexo) => {
@@ -61,7 +76,7 @@ export function ValesAprovacaoAlex() {
     const { data, error } = await supabase
       .from('chamados')
       .select(
-        `id, titulo, criado_em, atualizado_em, responsavel_id, usuario_id, status_aprovacao_alex, status_aprovacao_claudinei, status_interno, status, registro_motorista, nome_motorista, data_ocorrencia, formularios_espelho_danos!formularios_espelho_danos_chamado_id_fkey ( registro_motorista, nome_motorista, data ), anexos_chamado_interno!anexos_chamado_interno_chamado_id_fkey ( id, nome_arquivo )`,
+        `id, titulo, criado_em, atualizado_em, responsavel_id, usuario_id, status_aprovacao_alex, status_aprovacao_claudinei, status_interno, status, aprovacoes_diretoria, registro_motorista, nome_motorista, data_ocorrencia, formularios_espelho_danos!formularios_espelho_danos_chamado_id_fkey ( registro_motorista, nome_motorista, data ), anexos_chamado_interno!anexos_chamado_interno_chamado_id_fkey ( id, nome_arquivo )`,
       )
       .eq('status', 'finalizado')
       .eq('status_aprovacao_alex', 'pendente')
@@ -122,11 +137,16 @@ export function ValesAprovacaoAlex() {
     setIsSubmitting(true)
 
     try {
+      // Se a diretoria já aprovou 2/2, NÃO rebaixar status_aprovacao para
+      // 'aprovacao_parcial' — manter 'aprovado' (aprovação já concluída não
+      // pode ser desfeita por refinalização/reabertura).
+      const diretoriaJaAprovou = diretoriaAprovou2de2(selectedChamado.aprovacoes_diretoria)
+
       const { error } = await supabase
         .from('chamados')
         .update({
           status_aprovacao_alex: 'aprovado',
-          status_aprovacao: 'aprovacao_parcial',
+          status_aprovacao: diretoriaJaAprovou ? 'aprovado' : 'aprovacao_parcial',
           status_interno: null,
           atualizado_em: new Date().toISOString(),
         })

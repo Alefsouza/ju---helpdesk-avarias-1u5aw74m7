@@ -265,20 +265,10 @@ export default function SecretariaTecnica() {
                 status: selectedChamado.status,
                 numero_os: selectedChamado.numero_os,
               }
-            } else if (doc.chamados && isExcluded) {
-              doc.chamados.pia = null
             }
-          } else if (doc.chamados && isExcluded) {
-            doc.chamados.pia = null
-          }
-        })
-      } else {
-        pendingDocuments.forEach((doc) => {
-          const cStatus = doc.chamados?.status?.toLowerCase() || ''
-          const isExcluded =
-            doc.chamados && ['finalizado', 'operacao', 'unificado'].includes(cStatus)
-          if (doc.chamados && isExcluded) {
-            doc.chamados.pia = null
+            // Sem chamado ativo para a OS: mantém o PIA do chamado vinculado ao documento
+            // (mesmo finalizado/operacao/unificado) — exibição apenas, ações continuam usando
+            // o chamado vinculado (chamados?.id) quando existir.
           }
         })
       }

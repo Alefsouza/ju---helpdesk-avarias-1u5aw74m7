@@ -37,8 +37,8 @@
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 145 12% 88%;
-    --input: 145 12% 85%;
+    --border: 145 70% 72%;
+    --input: 145 70% 72%;
     --ring: 142 60% 32%;
 
     /* Verde-neon claro das bordas dos campos (pedido do dono, 28/12/2026). */
@@ -188,6 +188,30 @@
   [role='combobox'][data-state='open'] {
     border-color: var(--neon-border-strong) !important;
     box-shadow: 0 0 0 3px var(--neon-glow);
+  }
+
+  /*
+   * Bordas verdes neon nos cards e listas (28/12/2026 — pedido do dono).
+   *
+   * Muitos componentes (Dashboard, Atendimentos, Fila, etc.) fixam a cor da
+   * borda em cinza (#f0f0f0, slate-200, ...), o que ignora o token --border.
+   * Aqui essas bordas fixas passam a usar o mesmo verde claro dos campos.
+   * Somente aparência: nenhum componente, regra ou consulta muda.
+   */
+  .border-\[\#f0f0f0\]:not(.rounded-full),
+  .border-\[\#f0f0f0\]\/50:not(.rounded-full),
+  .border-slate-100:not(.rounded-full),
+  .border-slate-200:not(.rounded-full),
+  .border-slate-300:not(.rounded-full),
+  .border-gray-200:not(.rounded-full),
+  .border-gray-100:not(.rounded-full) {
+    border-color: var(--neon-border) !important;
+  }
+
+  /* Linhas internas das tabelas ficam num verde bem suave: o neon é a moldura,
+     não cada divisória (senão a lista vira um gradeado verde). */
+  tbody tr {
+    border-color: hsl(145 45% 90%) !important;
   }
 }
 

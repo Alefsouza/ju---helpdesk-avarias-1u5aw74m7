@@ -860,14 +860,17 @@ export default function MeusAtendimentos() {
       {/* Filtros na mesma linha (pedido do dono, 28/12/2026): busca e selects
           alinhados pela base, sem quebrar em coluna no desktop. */}
       <div className="flex flex-row flex-wrap items-end gap-3">
-        <div className="relative flex-1 min-w-[260px]">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
-          <Input
-            placeholder="Pesquisar por Solicitante, R.A. ou Título..."
-            className="pl-9 bg-white shadow-sm"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div className="flex flex-col gap-1 flex-1 min-w-[260px]">
+          <span className="text-xs font-medium text-slate-500">Pesquisar</span>
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Input
+              placeholder="Pesquisar por Solicitante, R.A. ou Título..."
+              className="pl-9 bg-white shadow-sm"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-slate-500">Situação do Processo</span>

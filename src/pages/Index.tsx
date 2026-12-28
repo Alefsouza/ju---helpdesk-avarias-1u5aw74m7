@@ -25,8 +25,8 @@ const loginBgImage =
 const logoBranco =
   'https://wrnhfpncasqifaisvyaf.supabase.co/storage/v1/object/public/assets/logo_branco_transparente_nitido-80a6a-BIUCr1YD.png'
 
-const INSTITUTIONAL_GREEN = '#225f3d'
-const INSTITUTIONAL_GREEN_LIGHT = '#4ca371'
+const INSTITUTIONAL_GREEN = '#1f6b3e'
+const INSTITUTIONAL_GREEN_LIGHT = '#7fd9a6'
 
 const formSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -177,7 +177,7 @@ export default function Index() {
 
   return (
     <div
-      className="fixed inset-0 w-full h-full flex flex-col items-center justify-center p-4 bg-[#1a472d] bg-cover bg-center bg-no-repeat transition-all duration-700 overflow-y-auto"
+      className="fixed inset-0 w-full h-full flex flex-col items-center justify-center p-4 bg-[#0C1B14] bg-cover bg-center bg-no-repeat transition-all duration-700 overflow-y-auto"
       style={isBgLoaded ? { backgroundImage: `url('${loginBgImage}')` } : undefined}
     >
       <div
@@ -192,7 +192,7 @@ export default function Index() {
         <div
           className={cn(
             'w-full max-w-[320px] rounded-2xl border border-white/20 backdrop-blur-md sm:backdrop-blur-lg shadow-2xl px-8 py-6 transition-colors duration-700',
-            isBgLoaded ? 'bg-white/10' : 'bg-[#1a472d]',
+            isBgLoaded ? 'bg-white/10' : 'bg-[#0C1B14]',
           )}
         >
           <img
@@ -206,7 +206,7 @@ export default function Index() {
         <Card
           className={cn(
             'border-white/20 backdrop-blur-md sm:backdrop-blur-lg shadow-2xl overflow-hidden w-full relative transition-colors duration-700 rounded-2xl',
-            isBgLoaded ? 'bg-white/10' : 'bg-[#1a472d]',
+            isBgLoaded ? 'bg-white/10' : 'bg-[#0C1B14]',
           )}
         >
           <CardContent className="pb-8 pt-8 px-6">
@@ -243,7 +243,7 @@ export default function Index() {
                     placeholder="seu@email.com"
                     {...form.register('email')}
                     className={cn(
-                      'pl-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#225f3d]/60 focus-visible:ring-offset-0 focus-visible:border-[#4ca371] hover:bg-white/15',
+                      'pl-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#1f6b3e]/60 focus-visible:ring-offset-0 focus-visible:border-[#7fd9a6] hover:bg-white/15',
                       form.formState.errors.email
                         ? 'border-red-400 focus-visible:ring-red-400/60 focus-visible:border-red-400'
                         : '',
@@ -286,7 +286,7 @@ export default function Index() {
                     placeholder="••••••••"
                     {...form.register('password')}
                     className={cn(
-                      'pl-11 pr-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#225f3d]/60 focus-visible:ring-offset-0 focus-visible:border-[#4ca371] hover:bg-white/15',
+                      'pl-11 pr-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#1f6b3e]/60 focus-visible:ring-offset-0 focus-visible:border-[#7fd9a6] hover:bg-white/15',
                       form.formState.errors.password
                         ? 'border-red-400 focus-visible:ring-red-400/60 focus-visible:border-red-400'
                         : '',
@@ -312,7 +312,7 @@ export default function Index() {
               </div>
               <Button
                 type="submit"
-                className="w-full transition-all active:scale-[0.98] bg-[#225f3d] hover:bg-[#1a472d] text-white h-12 text-base font-semibold shadow-lg hover:shadow-xl mt-4 rounded-lg border border-[#4ca371]/30"
+                className="w-full transition-all active:scale-[0.98] bg-[#1f6b3e] hover:bg-[#17552f] text-white h-12 text-base font-semibold shadow-lg hover:shadow-xl mt-4 rounded-lg border border-[#7fd9a6]/30"
                 disabled={isLoading}
               >
                 {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
@@ -322,7 +322,7 @@ export default function Index() {
                 Não tem uma conta?{' '}
                 <Link
                   to="/cadastro"
-                  className="font-semibold text-white hover:text-[#c8e6c9] hover:underline transition-colors"
+                  className="font-semibold text-white hover:text-[#7fd9a6] hover:underline transition-colors"
                 >
                   Cadastre-se
                 </Link>
@@ -334,7 +334,7 @@ export default function Index() {
 
       {/* Modal / Dialog de Recuperação de Senha */}
       <Dialog open={showForgotModal} onOpenChange={setShowForgotModal}>
-        <DialogContent className="sm:max-w-md bg-[#1a472d] border border-white/20 text-white p-6 shadow-2xl rounded-2xl backdrop-blur-xl">
+        <DialogContent className="sm:max-w-md bg-[#0C1B14] border border-white/20 text-white p-6 shadow-2xl rounded-2xl backdrop-blur-xl">
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-xl font-bold text-white tracking-wide">
               Recuperar Senha
@@ -367,7 +367,7 @@ export default function Index() {
                   setForgotSuccess(false)
                   setForgotError(null)
                 }}
-                className="w-full bg-[#225f3d] hover:bg-[#153823] text-white font-medium mt-2 border border-[#4ca371]/30"
+                className="w-full bg-[#1f6b3e] hover:bg-[#17552f] text-white font-medium mt-2 border border-[#7fd9a6]/30"
               >
                 Entendido
               </Button>
@@ -401,7 +401,7 @@ export default function Index() {
                     placeholder="seu@email.com"
                     autoFocus
                     disabled={forgotLoading}
-                    className="pl-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#225f3d]/60 focus-visible:ring-offset-0 focus-visible:border-[#4ca371] hover:bg-white/15"
+                    className="pl-11 bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-lg h-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#1f6b3e]/60 focus-visible:ring-offset-0 focus-visible:border-[#7fd9a6] hover:bg-white/15"
                   />
                 </div>
               </div>
@@ -419,7 +419,7 @@ export default function Index() {
                 <Button
                   type="submit"
                   disabled={forgotLoading}
-                  className="w-full sm:w-1/2 bg-[#225f3d] hover:bg-[#153823] text-white font-semibold h-11 border border-[#4ca371]/30 shadow-md"
+                  className="w-full sm:w-1/2 bg-[#1f6b3e] hover:bg-[#17552f] text-white font-semibold h-11 border border-[#7fd9a6]/30 shadow-md"
                 >
                   {forgotLoading ? (
                     <>

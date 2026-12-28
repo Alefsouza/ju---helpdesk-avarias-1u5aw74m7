@@ -133,20 +133,21 @@ export default function MeusAtendimentos() {
     profile?.tipo_usuario === 'dp' ||
     user?.email === 'alex.fontes@viasudeste.com'
 
+  // Larguras RELATIVAS: viram porcentagem na renderização, então a tabela
+  // sempre cabe na tela (sem barra de rolagem horizontal).
   const defaultWidths: Record<string, number> = {
-    pia: 140,
-    titulo: 380,
-    solicitante: 200,
-    prioridade: 130,
-    colaborador: 190,
-    status: 170,
-    atualizacao: 170,
-    acoes: 140,
+    pia: 130,
+    titulo: 320,
+    solicitante: 170,
+    prioridade: 115,
+    colaborador: 165,
+    status: 145,
+    atualizacao: 150,
+    acoes: 155,
   }
 
-  // Chave nova: quem já tinha larguras salvas no navegador receberia as antigas
-  // (que cortavam as colunas). A chave nova começa dos padrões acima.
-  const LARGURAS_KEY = 'atendimentos_col_widths_v2'
+  // v3: quem já tinha larguras salvas recebe as novas proporções.
+  const LARGURAS_KEY = 'atendimentos_col_widths_v3'
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {
@@ -157,10 +158,20 @@ export default function MeusAtendimentos() {
     }
   })
 
+  // Converte as larguras (pixels) em porcentagem do total: a soma é sempre
+  // 100%, então a tabela nunca ultrapassa a largura da tela.
+  const totalColWidth = Object.keys(defaultWidths).reduce(
+    (acc, k) => acc + (columnWidths[k] ?? defaultWidths[k]),
+    0,
+  )
+  const colStyle = (key: string): React.CSSProperties => {
+    const w = columnWidths[key] ?? defaultWidths[key] ?? 150
+    return { width: `${((w / totalColWidth) * 100).toFixed(2)}%` }
+  }
+
   const [resizingCol, setResizingCol] = useState<string | null>(null)
   const [startX, setStartX] = useState(0)
   const [startWidth, setStartWidth] = useState(0)
-
   const onDragStart = (e: React.MouseEvent, colId: string) => {
     e.preventDefault()
     e.stopPropagation()
@@ -753,7 +764,10 @@ export default function MeusAtendimentos() {
   const PriorityBadge = ({ priority }: { priority: string | null }) => {
     if (!priority)
       return (
-        <Badge variant="outline" className="bg-slate-100 text-slate-500 border-slate-200">
+        <Badge
+          variant="outline"
+          className="whitespace-nowrap bg-slate-100 text-slate-500 border-slate-200"
+        >
           NÃO DEFINIDA
         </Badge>
       )
@@ -764,12 +778,11 @@ export default function MeusAtendimentos() {
       urgente: 'bg-red-600 text-white border-red-700',
     }
     return (
-      <Badge variant="outline" className={colors[priority] || ''}>
+      <Badge variant="outline" className={cn('whitespace-nowrap', colors[priority] || '')}>
         {priority.toUpperCase()}
       </Badge>
     )
   }
-
   const handleSort = (key: string) => {
     setSortConfig((current) => {
       if (current?.key === key) {
@@ -826,11 +839,11 @@ export default function MeusAtendimentos() {
     })
 
   return (
-    <div className="space-y-6 w-full max-w-[1800px] mx-auto p-2 sm:p-4 animate-fade-in-up">
+    <div className="space-y-4 w-full mx-auto p-2 sm:p-4 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Atendimentos</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Atendimentos</h1>
             {isRefreshing && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 animate-pulse">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-ping" />
@@ -838,7 +851,7 @@ export default function MeusAtendimentos() {
               </span>
             )}
           </div>
-          <p className="text-slate-500">
+          <p className="text-sm text-slate-500">
             Acompanhe todos os chamados que estão atualmente em atendimento.
           </p>
         </div>
@@ -1068,14 +1081,17 @@ export default function MeusAtendimentos() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-x-auto w-full relative select-none">
-            <Table style={{ tableLayout: 'fixed', minWidth: 'max-content' }} className="w-full">
+          <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-hidden w-full relative select-none">
+            <Table
+              style={{ tableLayout: 'fixed' }}
+              className="w-full [&_th]:h-9 [&_th]:px-2 [&_td]:px-2 [&_td]:py-2 [&_td]:text-[13px]"
+            >
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('pia')}
-                    style={{ width: columnWidths.pia }}
+                    style={colStyle('pia')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">R.A.</span>
@@ -1091,7 +1107,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('titulo')}
-                    style={{ width: columnWidths.titulo }}
+                    style={colStyle('titulo')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Título</span>
@@ -1107,7 +1123,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('nome_usuario')}
-                    style={{ width: columnWidths.solicitante }}
+                    style={colStyle('solicitante')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Solicitante</span>
@@ -1123,7 +1139,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('prioridade')}
-                    style={{ width: columnWidths.prioridade }}
+                    style={colStyle('prioridade')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Prioridade</span>
@@ -1139,7 +1155,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('nome_responsavel')}
-                    style={{ width: columnWidths.colaborador }}
+                    style={colStyle('colaborador')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Colaborador</span>
@@ -1155,7 +1171,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('status')}
-                    style={{ width: columnWidths.status }}
+                    style={colStyle('status')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Status</span>
@@ -1171,7 +1187,7 @@ export default function MeusAtendimentos() {
                   <TableHead
                     className="relative cursor-pointer hover:bg-slate-100 transition-colors group"
                     onClick={() => handleSort('atualizado_em')}
-                    style={{ width: columnWidths.atualizacao }}
+                    style={colStyle('atualizacao')}
                   >
                     <div className="flex items-center gap-1 pr-2">
                       <span className="break-words whitespace-normal">Última Atualização</span>
@@ -1186,7 +1202,7 @@ export default function MeusAtendimentos() {
 
                   <TableHead
                     className="relative text-right whitespace-nowrap"
-                    style={{ width: columnWidths.acoes }}
+                    style={colStyle('acoes')}
                   >
                     <div className="pr-2 whitespace-nowrap">Ações</div>
                   </TableHead>

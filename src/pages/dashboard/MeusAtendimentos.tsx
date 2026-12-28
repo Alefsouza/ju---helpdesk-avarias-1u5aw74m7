@@ -136,14 +136,14 @@ export default function MeusAtendimentos() {
   // Larguras RELATIVAS: viram porcentagem na renderização, então a tabela
   // sempre cabe na tela (sem barra de rolagem horizontal).
   const defaultWidths: Record<string, number> = {
-    pia: 120,
-    titulo: 290,
-    solicitante: 155,
-    prioridade: 105,
-    colaborador: 150,
-    status: 135,
-    atualizacao: 130,
-    acoes: 115,
+    pia: 100,
+    titulo: 200,
+    solicitante: 140,
+    prioridade: 110,
+    colaborador: 130,
+    status: 110,
+    atualizacao: 110,
+    acoes: 100,
   }
 
   // v3: quem já tinha larguras salvas recebe as novas proporções.
@@ -766,7 +766,7 @@ export default function MeusAtendimentos() {
       return (
         <Badge
           variant="outline"
-          className="whitespace-nowrap px-2 text-[10px] leading-4 bg-slate-100 text-slate-500 border-slate-200"
+          className="px-2 text-[10px] leading-tight text-center bg-slate-100 text-slate-500 border-slate-200"
         >
           NÃO DEFINIDA
         </Badge>
@@ -780,7 +780,7 @@ export default function MeusAtendimentos() {
     return (
       <Badge
         variant="outline"
-        className={cn('whitespace-nowrap px-2 text-[10px] leading-4', colors[priority] || '')}
+        className={cn('px-2 text-[10px] leading-tight text-center', colors[priority] || '')}
       >
         {priority.toUpperCase()}
       </Badge>
@@ -1302,11 +1302,12 @@ export default function MeusAtendimentos() {
                       <Badge
                         variant="outline"
                         className={
-                          c.status === 'finalizado'
+                          'px-2 text-[10px] leading-tight text-center border ' +
+                          (c.status === 'finalizado'
                             ? 'bg-slate-100 text-slate-800 border-slate-200'
                             : c.status === 'aberto'
                               ? 'bg-blue-100 text-blue-800 border-blue-200'
-                              : 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                              : 'bg-yellow-100 text-yellow-800 border-yellow-200')
                         }
                       >
                         {c.status === 'finalizado'
@@ -1319,8 +1320,8 @@ export default function MeusAtendimentos() {
                     <TableCell className="align-middle text-sm text-slate-500 break-words whitespace-normal">
                       {formatDate(c.atualizado_em)}
                     </TableCell>
-                    <TableCell className="align-middle text-right whitespace-nowrap">
-                      <div className="flex justify-end gap-1 flex-nowrap whitespace-nowrap">
+                    <TableCell className="align-middle text-right">
+                      <div className="flex flex-wrap justify-end gap-1">
                         <Button
                           variant="outline"
                           size="sm"
@@ -1334,7 +1335,7 @@ export default function MeusAtendimentos() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 shrink-0"
+                            className="h-7 w-7 p-0 shrink-0"
                             onClick={(e) => {
                               e.stopPropagation()
                               setConfirmFinalizarId(c.id)
@@ -1349,7 +1350,7 @@ export default function MeusAtendimentos() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 shrink-0"
+                            className="h-7 w-7 p-0 shrink-0"
                             onClick={(e) => {
                               e.stopPropagation()
                               setConfirmReabrirId(c.id)
@@ -1364,7 +1365,7 @@ export default function MeusAtendimentos() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 shrink-0"
+                            className="h-7 w-7 p-0 shrink-0"
                             onClick={(e) => {
                               e.stopPropagation()
                               setUnificarChamado({ id: c.id, titulo: c.titulo, pia: c.pia })

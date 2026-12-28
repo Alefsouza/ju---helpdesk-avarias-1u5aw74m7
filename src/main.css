@@ -240,6 +240,15 @@
     overflow-wrap: anywhere;
     word-break: break-word;
   }
+
+  /* Títulos centralizados na vertical (pedido do dono, 28/12/2026). */
+  .tabela-atendimentos thead th {
+    vertical-align: middle !important;
+  }
+
+  .tabela-atendimentos thead th > div {
+    align-items: center;
+  }
 }
 
 @layer utilities {

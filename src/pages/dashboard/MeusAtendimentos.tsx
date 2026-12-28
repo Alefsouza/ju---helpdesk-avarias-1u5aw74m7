@@ -134,19 +134,23 @@ export default function MeusAtendimentos() {
     user?.email === 'alex.fontes@viasudeste.com'
 
   const defaultWidths: Record<string, number> = {
-    pia: 120,
-    titulo: 300,
-    solicitante: 180,
-    prioridade: 120,
-    colaborador: 180,
-    status: 160,
-    atualizacao: 160,
-    acoes: 180,
+    pia: 140,
+    titulo: 380,
+    solicitante: 200,
+    prioridade: 130,
+    colaborador: 190,
+    status: 170,
+    atualizacao: 170,
+    acoes: 140,
   }
+
+  // Chave nova: quem já tinha larguras salvas no navegador receberia as antigas
+  // (que cortavam as colunas). A chave nova começa dos padrões acima.
+  const LARGURAS_KEY = 'atendimentos_col_widths_v2'
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {
-      const saved = localStorage.getItem('atendimentos_col_widths')
+      const saved = localStorage.getItem(LARGURAS_KEY)
       return saved ? JSON.parse(saved) : defaultWidths
     } catch {
       return defaultWidths
@@ -174,7 +178,7 @@ export default function MeusAtendimentos() {
 
       setColumnWidths((prev) => {
         const updated = { ...prev, [resizingCol]: newWidth }
-        localStorage.setItem('atendimentos_col_widths', JSON.stringify(updated))
+        localStorage.setItem(LARGURAS_KEY, JSON.stringify(updated))
         return updated
       })
     }
@@ -822,7 +826,7 @@ export default function MeusAtendimentos() {
     })
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto p-2 sm:p-4 animate-fade-in-up">
+    <div className="space-y-6 w-full max-w-[1800px] mx-auto p-2 sm:p-4 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
@@ -853,12 +857,14 @@ export default function MeusAtendimentos() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
+      {/* Filtros na mesma linha (pedido do dono, 28/12/2026): busca e selects
+          alinhados pela base, sem quebrar em coluna no desktop. */}
+      <div className="flex flex-row flex-wrap items-end gap-3">
+        <div className="relative flex-1 min-w-[260px]">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
           <Input
             placeholder="Pesquisar por Solicitante, R.A. ou Título..."
-            className="pl-9 bg-white shadow-sm max-w-md"
+            className="pl-9 bg-white shadow-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -878,7 +884,7 @@ export default function MeusAtendimentos() {
               setSearchParams(params, { replace: true })
             }}
           >
-            <SelectTrigger className="w-full sm:w-64 bg-white shadow-sm">
+            <SelectTrigger className="w-full sm:w-56 bg-white shadow-sm">
               <SelectValue placeholder="Situação do Processo" />
             </SelectTrigger>
             <SelectContent>
@@ -918,7 +924,7 @@ export default function MeusAtendimentos() {
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-slate-500">Orçamento</span>
           <Select value={orcamentoFilter} onValueChange={setOrcamentoFilter}>
-            <SelectTrigger className="w-full sm:w-48 bg-white shadow-sm">
+            <SelectTrigger className="w-full sm:w-44 bg-white shadow-sm">
               <SelectValue placeholder="Orçamento" />
             </SelectTrigger>
             <SelectContent>

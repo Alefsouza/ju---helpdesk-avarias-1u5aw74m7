@@ -41,6 +41,12 @@
     --input: 145 12% 85%;
     --ring: 142 60% 32%;
 
+    /* Verde-neon claro das bordas dos campos (pedido do dono, 28/12/2026). */
+    --neon-border: hsl(145 70% 72%);
+    --neon-border-strong: hsl(145 75% 55%);
+    --neon-ring: hsl(145 70% 72% / 0.35);
+    --neon-glow: hsl(145 75% 60% / 0.3);
+
     --radius: 0.625rem;
 
     /* A sidebar é escura (#0C1B14) no Layout; estes tokens precisam combinar
@@ -154,6 +160,34 @@
   section[aria-label='Notifications alt+T'] {
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  /*
+   * Borda verde-neon clara nos campos (28/12/2026 — pedido do dono).
+   * Só aparência: nenhum campo, validação ou regra muda.
+   */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  textarea,
+  [role='combobox'],
+  button[data-state='closed'][aria-haspopup='listbox'] {
+    border-color: var(--neon-border) !important;
+    box-shadow: 0 0 0 1px var(--neon-ring);
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):hover,
+  textarea:hover,
+  [role='combobox']:hover {
+    border-color: var(--neon-border-strong) !important;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ):focus-visible,
+  textarea:focus-visible,
+  [role='combobox']:focus-visible,
+  [role='combobox'][data-state='open'] {
+    border-color: var(--neon-border-strong) !important;
+    box-shadow: 0 0 0 3px var(--neon-glow);
   }
 }
 

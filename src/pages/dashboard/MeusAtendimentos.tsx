@@ -138,8 +138,8 @@ export default function MeusAtendimentos() {
   // R.A. maior (cabe "002122026/122" inteiro) e Título menor, porque nem
   // todo título é longo (pedido do dono, 28/12/2026).
   const defaultWidths: Record<string, number> = {
-    pia: 175,
-    titulo: 170,
+    pia: 210,
+    titulo: 150,
     solicitante: 140,
     prioridade: 110,
     colaborador: 130,

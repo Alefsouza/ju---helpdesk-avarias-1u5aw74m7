@@ -8,51 +8,57 @@
 
 @layer base {
   :root {
-    /* Via Sudeste Minimalist Professional Design System Colors */
-    --background: 0 0% 100%; /* #ffffff */
-    --foreground: 0 0% 13%; /* #212121 */
+    /*
+     * Layout alinhado ao sistema de Gestão de CNH (28/12/2026 — pedido do dono).
+     * SOMENTE aparência: nenhuma regra de negócio, consulta ou permissão depende
+     * destes valores. Os tokens abaixo são os mesmos usados no projeto 55519.
+     */
+    --background: 150 8% 96%; /* #f0f3f1 — fundo cinza-verde */
+    --foreground: 152 20% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 13%;
+    --card-foreground: 152 20% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 13%;
+    --popover-foreground: 152 20% 12%;
 
-    --primary: 149 47% 26%; /* #225f3d */
+    --primary: 142 60% 30%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 122 39% 84%; /* #c8e6c9 */
-    --secondary-foreground: 149 47% 26%; /* #225f3d */
+    --secondary: 140 12% 94%;
+    --secondary-foreground: 152 20% 18%;
 
-    --muted: 0 0% 94%; /* #f0f0f0 */
-    --muted-foreground: 0 0% 45%;
+    --muted: 140 12% 94%;
+    --muted-foreground: 152 8% 42%;
 
-    --accent: 122 39% 84%; /* #c8e6c9 */
-    --accent-foreground: 149 47% 26%; /* #225f3d */
+    --accent: 142 45% 94%;
+    --accent-foreground: 144 60% 22%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 94%; /* #f0f0f0 */
-    --input: 0 0% 94%; /* #f0f0f0 */
-    --ring: 149 47% 26%; /* #225f3d */
+    --border: 145 12% 88%;
+    --input: 145 12% 85%;
+    --ring: 142 60% 32%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    --sidebar-background: 149 47% 26%; /* #225f3d */
-    --sidebar-foreground: 0 0% 100%; /* white */
-    --sidebar-primary: 122 39% 84%; /* #c8e6c9 */
-    --sidebar-primary-foreground: 149 47% 26%; /* #225f3d */
-    --sidebar-accent: 149 47% 32%; /* lighter dark green for hover */
-    --sidebar-accent-foreground: 122 39% 84%; /* #c8e6c9 for hover text */
-    --sidebar-border: 149 47% 20%;
-    --sidebar-ring: 122 39% 84%;
+    /* A sidebar é escura (#0C1B14) no Layout; estes tokens precisam combinar
+       com ela para o hover dos itens não abrir um clarão branco. */
+    --sidebar-background: 156 30% 7%;
+    --sidebar-foreground: 145 25% 88%;
+    --sidebar-primary: 142 60% 30%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 154 28% 12%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 154 25% 14%;
+    --sidebar-ring: 145 60% 65%;
 
-    --chart-1: 149 47% 26%;
-    --chart-2: 122 39% 84%;
-    --chart-3: 0 0% 94%;
-    --chart-4: 149 47% 26%;
-    --chart-5: 122 39% 84%;
+    --chart-1: 34 100% 44%;
+    --chart-2: 189 100% 38%;
+    --chart-3: 209 100% 32%;
+    --chart-4: 42 100% 50%;
+    --chart-5: 33 100% 50%;
   }
 
   .dark {
@@ -101,7 +107,50 @@
     --chart-5: 122 39% 84%;
   }
 
-  /* NEVER REMOVE THIS */
+  /*
+   * Aparência dos itens da sidebar (28/12/2026).
+   *
+   * O Layout tem ~30 itens de menu, cada um com a classe antiga de cor
+   * (`data-[active=true]:text-[#c8e6c9]` etc.). Em vez de editar cada um
+   * — risco de esquecer algum e de mexer em estrutura — a cor vem daqui,
+   * do CSS. Só estilo: nenhum item, permissão ou rota é alterado.
+   */
+  [data-sidebar='menu-button'] {
+    position: relative;
+    color: rgb(255 255 255 / 0.78) !important;
+  }
+
+  [data-sidebar='menu-button']:hover {
+    background: hsl(var(--sidebar-accent)) !important;
+    color: #ffffff !important;
+  }
+
+  [data-sidebar='menu-button'][data-active='true'] {
+    background: hsl(var(--primary)) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+
+  /* Barra de acento à esquerda do item ativo (linguagem do CNH). */
+  [data-sidebar='menu-button'][data-active='true']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 4px;
+    height: 24px;
+    border-radius: 0 4px 4px 0;
+    background: hsl(145 60% 65%);
+    transform: translateY(-50%);
+  }
+
+  /* A sidebar é escura: o rodapé com nome e sair precisa de contraste. */
+  [data-sidebar='footer'] button {
+    color: rgb(248 113 113) !important;
+  }
+
+  /* Nunca remover: área de notificações */
   section[aria-label='Notifications alt+T'] {
     padding: 0 !important;
     margin: 0 !important;

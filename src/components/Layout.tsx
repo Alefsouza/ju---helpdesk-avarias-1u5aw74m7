@@ -35,6 +35,7 @@ import {
   FileCheck,
   RotateCcw,
   Search,
+  MapPin,
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEffect, useState } from 'react'
@@ -42,6 +43,66 @@ import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import logoBranco from '@/assets/logo_branco_transparente_nitido-80a6a.png'
 import { NotificationsDropdown } from '@/components/NotificationsDropdown'
+
+/**
+ * Saudação do cabeçalho (28/12/2026 — alinhamento visual com o Gestão de CNH).
+ * Só apresentação: usa o nome que o app já carrega em `profile`.
+ */
+function saudacao(): string {
+  const hora = new Date().getHours()
+  if (hora < 12) return 'Bom dia'
+  if (hora < 18) return 'Boa tarde'
+  return 'Boa noite'
+}
+
+/** Primeiro nome, como no CNH ("Boa tarde, Beatriz"). */
+function primeiroNome(nome: string | null | undefined): string {
+  if (!nome) return ''
+  return nome.trim().split(/\s+/)[0] || ''
+}
+
+/** Rótulo da página atual, exibido abaixo do título no cabeçalho. */
+const ROTULOS_PAGINA: Record<string, string> = {
+  '/dashboard': 'Painel',
+  '/dashboard/chamados-abertos': 'Fila de Atendimento',
+  '/dashboard/meus-atendimentos': 'Atendimentos',
+  '/dashboard/meus-chamados': 'Meus Chamados',
+  '/dashboard/novo-chamado': 'Abrir Chamado',
+  '/dashboard/orcamentos-devolvidos': 'Orçamentos Devolvidos',
+  '/dashboard/finalizados': 'Finalizados',
+  '/dashboard/juridico': 'Jurídico',
+  '/dashboard/defiridos': 'Deferidos',
+  '/dashboard/terceiros': 'Terceiros',
+  '/dashboard/cobranca-terceiros': 'Cobrança de Terceiros',
+  '/dashboard/demanda-judicial': 'Demanda Judicial',
+  '/dashboard/admin': 'Painel Administrativo',
+  '/dashboard/relatorios': 'Relatórios',
+  '/dashboard/documentos': 'Documentos',
+  '/dashboard/perfil': 'Perfil',
+  '/dashboard/secretaria-tecnica': 'Secretaria Técnica',
+  '/dashboard/consulta-colaborador': 'Consultar Avarias',
+  '/dashboard/vales-aprovacao': 'Vales para aprovação',
+  '/dashboard/vales-aprovacao-alex': 'Vales para Aprovação',
+  '/dashboard/autorizacao-vales-claudinei': 'Autorização de Vales',
+  '/dashboard/autorizar-parcelas': 'Autorizar Parcelas',
+  '/vales-aprovados': 'Vales Aprovados',
+  '/coc/novo': 'Abrir Chamado',
+  '/coc/sinistros': 'Sinistros',
+  '/sos/pendentes': 'Chamados Pendentes',
+  '/vistoria/novo': 'Nova Vistoria',
+  '/vistoria/pendentes': 'Docs Pendentes',
+  '/espelhos-danos': 'Espelhos de Danos',
+  '/os-manutencao': 'OS Manutenção',
+  '/os-manutencao-leste': 'OS Manutenção Leste',
+  '/carros-liberados-plantao': 'Carros Liberados',
+  '/carros-liberados-leste': 'Carros Liberados Leste',
+}
+
+function rotuloPagina(pathname: string): string {
+  if (ROTULOS_PAGINA[pathname]) return ROTULOS_PAGINA[pathname]
+  if (pathname.startsWith('/dashboard/chamados/')) return 'Detalhe do Chamado'
+  return ''
+}
 
 function AppSidebar() {
   const { user, profile, signOut } = useAuth()
@@ -72,7 +133,7 @@ function AppSidebar() {
 
   return (
     <Sidebar className="border-r-0">
-      <SidebarHeader className="py-4 flex items-center justify-center border-b border-white/10 bg-[#225f3d]">
+      <SidebarHeader className="py-4 flex items-center justify-center border-b border-white/10 bg-[#0C1B14]">
         <Link
           to="/dashboard"
           className="flex items-center justify-center w-full hover:opacity-90 transition-opacity"
@@ -84,7 +145,7 @@ function AppSidebar() {
           />
         </Link>
       </SidebarHeader>
-      <SidebarContent className="bg-[#225f3d]">
+      <SidebarContent className="bg-[#0C1B14]">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -93,7 +154,7 @@ function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={location.pathname === '/dashboard/vales-aprovacao-alex'}
-                    className="data-[active=true]:bg-transparent data-[active=true]:text-[#c8e6c9] hover:bg-[#c8e6c9]/10 hover:text-[#c8e6c9] text-white transition-colors"
+                    className="data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:font-semibold hover:bg-white/5 hover:text-white text-white/80 transition-colors"
                   >
                     <Link to="/dashboard/vales-aprovacao-alex">
                       <FileCheck />
@@ -691,7 +752,7 @@ function AppSidebar() {
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarFooter className="border-t border-white/10 p-4 bg-[#225f3d]">
+      <SidebarFooter className="border-t border-white/10 p-4 bg-[#0C1B14]">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2 px-2">
             {profile?.foto_url ? (
@@ -1040,28 +1101,52 @@ export default function Layout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="flex flex-col flex-1 min-h-screen bg-white">
-        <header className="flex h-16 shrink-0 items-center border-b px-4 gap-4 bg-white sticky top-0 z-10 shadow-sm">
-          <SidebarTrigger className="-ml-2 text-slate-700" />
-          <div className="flex md:hidden items-center ml-2 bg-[#225f3d] px-2 py-1 rounded">
+      <SidebarInset className="flex flex-col flex-1 min-h-screen bg-background">
+        <header className="flex h-[68px] shrink-0 items-center border-b px-4 md:px-6 gap-4 bg-white sticky top-0 z-10">
+          <SidebarTrigger className="-ml-2 text-foreground" />
+          <div className="flex md:hidden items-center ml-2 bg-[#0C1B14] px-2 py-1 rounded">
             <img src={logoBranco} alt="Via Sudeste" className="h-6 w-auto object-contain" />
           </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-bold leading-tight text-foreground md:text-[17px]">
+              Via Sudeste - Helpdesk de Avarias
+            </h1>
+            {rotuloPagina(location.pathname) && (
+              <p className="truncate text-xs text-muted-foreground">
+                {rotuloPagina(location.pathname)}
+              </p>
+            )}
+          </div>
           <div className="flex-1" />
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-3 lg:gap-5">
+            <div className="hidden text-right lg:block">
+              <p className="text-sm font-semibold leading-tight text-foreground">
+                {saudacao()}
+                {primeiroNome(profile?.nome_completo)
+                  ? `, ${primeiroNome(profile?.nome_completo)}`
+                  : ''}
+              </p>
+              {profile?.garagem && (
+                <p className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" />
+                  Unidade {profile.garagem}
+                </p>
+              )}
+            </div>
             <NotificationsDropdown />
-            <div className="text-sm font-medium text-slate-700 hidden sm:flex items-center gap-2">
+            <div className="text-sm font-medium text-foreground hidden sm:flex items-center gap-2">
               {profile?.foto_url ? (
                 <img
                   src={profile.foto_url}
                   alt={profile.nome_completo || 'Avatar'}
-                  className="w-8 h-8 rounded-full object-cover border border-slate-200"
+                  className="w-8 h-8 rounded-full object-cover border border-border"
                 />
               ) : (
                 <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold uppercase">
                   {(profile?.nome_completo || user?.email)?.[0]}
                 </span>
               )}
-              {profile?.nome_completo || user?.email}
+              <span className="hidden xl:inline">{profile?.nome_completo || user?.email}</span>
             </div>
           </div>
         </header>

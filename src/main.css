@@ -358,76 +358,23 @@
   }
 
   /*
-   * Jurídico (pedido do dono, 28/12/2026): a coluna de R.A. também estava
-   * estreita e o número "002122026/122" caía em duas linhas. Aqui as colunas
-   * são proporcionais e o R.A. fica mais largo.
+   * Jurídico (pedido do dono, 28/12/2026): a coluna de R.A. estava estreita,
+   * então ela ganha uma largura MÍNIMA que caiba "002122026/122" inteiro numa
+   * linha. As outras colunas continuam se ajustando pelo conteúdo e a tabela
+   * segue dentro da tela (sem barra). Largura fixa em % aqui criava barra e
+   * cortava célula, então o caminho é a largura mínima.
    *
-   * Variante SINISTRO (8 colunas):
-   * R.A. · Título · Solicitante · Prioridade · Colaborador · Status ·
-   * Última Atualização · Ação
+   * Variante SINISTRO (8 colunas): R.A. é a 1ª.
    */
-  main table.tabela-ra-jur-sin {
-    table-layout: fixed !important;
+  main table.tabela-ra-jur-sin thead th:nth-child(1),
+  main table.tabela-ra-jur-sin tbody td:nth-child(1) {
+    min-width: 132px;
   }
 
-  main table.tabela-ra-jur-sin thead th:nth-child(1) {
-    width: 15% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(2) {
-    width: 21% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(3) {
-    width: 13% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(4) {
-    width: 10% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(5) {
-    width: 13% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(6) {
-    width: 11% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(7) {
-    width: 12% !important;
-  }
-  main table.tabela-ra-jur-sin thead th:nth-child(8) {
-    width: 5% !important;
-  }
-
-  /* Variante ORIGINAL (9 colunas):
-     Título · Solicitante · R.A. · Motorista · Registro · Prioridade ·
-     Status Jurídico · Data · Ação */
-  main table.tabela-ra-jur {
-    table-layout: fixed !important;
-  }
-
-  main table.tabela-ra-jur thead th:nth-child(1) {
-    width: 20% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(2) {
-    width: 12% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(3) {
-    width: 13% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(4) {
-    width: 12% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(5) {
-    width: 10% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(6) {
-    width: 8% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(7) {
-    width: 11% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(8) {
-    width: 9% !important;
-  }
-  main table.tabela-ra-jur thead th:nth-child(9) {
-    width: 5% !important;
+  /* Variante ORIGINAL (9 colunas): Título · Solicitante · R.A. — o R.A. é a 3ª. */
+  main table.tabela-ra-jur thead th:nth-child(3),
+  main table.tabela-ra-jur tbody td:nth-child(3) {
+    min-width: 132px;
   }
   main .max-w-5xl:has(table),
   main .max-w-6xl:has(table),

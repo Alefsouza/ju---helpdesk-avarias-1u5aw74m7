@@ -138,8 +138,8 @@ export default function MeusAtendimentos() {
   // R.A. maior (cabe "002122026/122" inteiro) e Título menor, porque nem
   // todo título é longo (pedido do dono, 28/12/2026).
   const defaultWidths: Record<string, number> = {
-    pia: 210,
-    titulo: 150,
+    pia: 170,
+    titulo: 165,
     solicitante: 140,
     prioridade: 110,
     colaborador: 130,
@@ -148,9 +148,8 @@ export default function MeusAtendimentos() {
     acoes: 100,
   }
 
-  // v4: mudou a proporção (R.A. maior, Título menor), então quem tinha
-  // larguras salvas recebe as novas.
-  const LARGURAS_KEY = 'atendimentos_col_widths_v4'
+  // v5: nova proporção (R.A. maior, Título menor) — pedido do dono, 28/12/2026.
+  const LARGURAS_KEY = 'atendimentos_col_widths_v5'
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {

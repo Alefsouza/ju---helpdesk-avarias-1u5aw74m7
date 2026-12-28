@@ -317,6 +317,16 @@
     max-width: none !important;
   }
 
+  /* Títulos centralizados na vertical também nas demais telas (mesma
+     configuração da tela de Atendimentos). Só apresentação. */
+  main thead th {
+    vertical-align: middle !important;
+  }
+
+  main thead th > div {
+    align-items: center;
+  }
+
   /* O embrulho da tabela não rola na horizontal: com a tabela em 100% e o
      texto quebrando, ela cabe e a barra some. */
   main div:has(> table) {

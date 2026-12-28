@@ -68,8 +68,8 @@ export default function OrcamentosDevolvidos() {
   const shouldFilterByGaragem = isSinistro && !isRaquelSinistro
 
   const defaultWidths: Record<string, number> = {
-    pia: 120,
-    titulo: 280,
+    pia: 175,
+    titulo: 240,
     solicitante: 170,
     motivo: 250,
     colaborador: 170,
@@ -78,9 +78,10 @@ export default function OrcamentosDevolvidos() {
     acoes: 100,
   }
 
+  // v2: R.A. maior (cabe "002122026/122") e Título menor (pedido do dono, 28/12/2026).
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {
-      const saved = localStorage.getItem('orcamentos_devolvidos_col_widths')
+      const saved = localStorage.getItem('orcamentos_devolvidos_col_widths_v2')
       return saved ? JSON.parse(saved) : defaultWidths
     } catch {
       return defaultWidths
@@ -108,7 +109,7 @@ export default function OrcamentosDevolvidos() {
 
       setColumnWidths((prev) => {
         const updated = { ...prev, [resizingCol]: newWidth }
-        localStorage.setItem('orcamentos_devolvidos_col_widths', JSON.stringify(updated))
+        localStorage.setItem('orcamentos_devolvidos_col_widths_v2', JSON.stringify(updated))
         return updated
       })
     }
@@ -462,7 +463,7 @@ export default function OrcamentosDevolvidos() {
         <>
           {/* Desktop Table */}
           <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-x-auto w-full relative select-none">
-            <Table style={{ tableLayout: 'fixed', minWidth: 'max-content' }} className="w-full">
+            <Table style={{ tableLayout: 'fixed' }} className="tabela-ra-orc w-full">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead
@@ -471,7 +472,7 @@ export default function OrcamentosDevolvidos() {
                     style={{ width: columnWidths.pia }}
                   >
                     <div className="flex items-center gap-1 pr-2">
-                      <span className="break-words whitespace-normal">R.A.</span>
+                      <span className="break-words whitespace-normal celula-ra">R.A.</span>
                       <ArrowUpDown className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-slate-600" />
                     </div>
                     <div
@@ -574,7 +575,7 @@ export default function OrcamentosDevolvidos() {
                   <TableRow key={c.id} className="hover:bg-slate-50/80 transition-colors py-2">
                     <TableCell className="align-middle">
                       <div
-                        className="font-semibold text-slate-700 break-words whitespace-normal"
+                        className="font-semibold text-slate-700 break-words whitespace-normal celula-ra"
                         title={c.pia || ''}
                       >
                         {c.pia || '—'}

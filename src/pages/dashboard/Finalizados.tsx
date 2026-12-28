@@ -91,8 +91,8 @@ export default function Finalizados() {
     currentUserProfile?.tipo_usuario === 'juridico'
 
   const defaultWidths: Record<string, number> = {
-    pia: 120,
-    titulo: 300,
+    pia: 175,
+    titulo: 210,
     solicitante: 180,
     prioridade: 120,
     colaborador: 180,
@@ -100,9 +100,10 @@ export default function Finalizados() {
     acoes: 100,
   }
 
+  // v2: R.A. maior (cabe "002122026/122") e Título menor (pedido do dono, 28/12/2026).
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {
-      const saved = localStorage.getItem('finalizados_col_widths')
+      const saved = localStorage.getItem('finalizados_col_widths_v2')
       return saved ? JSON.parse(saved) : defaultWidths
     } catch {
       return defaultWidths
@@ -128,7 +129,7 @@ export default function Finalizados() {
       const newWidth = Math.max(50, startWidth + diff)
       setColumnWidths((prev) => {
         const updated = { ...prev, [resizingCol]: newWidth }
-        localStorage.setItem('finalizados_col_widths', JSON.stringify(updated))
+        localStorage.setItem('finalizados_col_widths_v2', JSON.stringify(updated))
         return updated
       })
     }
@@ -431,7 +432,7 @@ export default function Finalizados() {
         <>
           {/* Desktop Table */}
           <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-x-auto w-full relative select-none z-0">
-            <Table style={{ tableLayout: 'fixed', minWidth: 'max-content' }} className="w-full">
+            <Table style={{ tableLayout: 'fixed' }} className="tabela-ra-fin w-full">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead
@@ -440,7 +441,7 @@ export default function Finalizados() {
                     style={{ width: columnWidths.pia }}
                   >
                     <div className="flex items-center gap-1 overflow-hidden pr-2">
-                      <span className="truncate">R.A.</span>
+                      <span className="truncate celula-ra">R.A.</span>
                       <ArrowUpDown className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-slate-600" />
                     </div>
                     <div
@@ -540,7 +541,7 @@ export default function Finalizados() {
                   <TableRow key={c.id} className="hover:bg-slate-50/80 transition-colors h-[60px]">
                     <TableCell className="align-middle">
                       <div
-                        className="line-clamp-2 font-semibold text-slate-700"
+                        className="line-clamp-2 font-semibold text-slate-700 celula-ra"
                         title={c.pia || ''}
                       >
                         {c.pia || '—'}

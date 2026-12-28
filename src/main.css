@@ -279,18 +279,80 @@
      são a de Atendimentos (essa tem tratamento próprio e leva a classe
      `tabela-fixa`) as larguras fixas são neutralizadas e o navegador
      distribui as colunas pelo conteúdo, sempre dentro da tela. Só layout. */
-  main table:not(.tabela-fixa) {
+  main table:not(.tabela-fixa):not(.tabela-ra-fin):not(.tabela-ra-orc) {
     table-layout: auto !important;
   }
 
-  main table:not(.tabela-fixa) thead th {
-    width: auto !important;
-    min-width: 0 !important;
+  /* O número do R.A. (ex.: 002122026/122) fica SEMPRE numa linha só.
+     A quebra de palavra global partia o número no meio ("003092026/11" +
+     "2") e a coluna ficava estreita. Pedido do dono, 28/12/2026.
+     Vale para a célula do R.A. e para o título da coluna. */
+  .celula-ra {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
   }
 
-  /* As telas limitavam a lista a 1024-1152px; Atendimentos usa a tela
-     inteira. Aqui o limite sai, então as colunas têm mais espaço e nada
-     precisa ser cortado. Só layout. */
+  /*
+   * R.A. mais largo e Título mais enxuto (pedido do dono, 28/12/2026):
+   * "002122026/122" precisa caber inteiro numa linha, e nem todo título é
+   * longo. As duas telas de lista têm exatamente 7 colunas.
+   * Finalizados: R.A. · Título · Solicitante · Prioridade · Colaborador ·
+   * Finalizado Em · Ações
+   */
+  main table.tabela-ra-fin {
+    table-layout: fixed !important;
+  }
+
+  main table.tabela-ra-fin thead th:nth-child(1) {
+    width: 15% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(2) {
+    width: 21% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(3) {
+    width: 14% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(4) {
+    width: 11% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(5) {
+    width: 14% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(6) {
+    width: 15% !important;
+  }
+  main table.tabela-ra-fin thead th:nth-child(7) {
+    width: 10% !important;
+  }
+
+  /* Orçamentos Devolvidos: R.A. · Título/Carro · Motivo · Responsável ·
+     Status · Data Devolução · Ações */
+  main table.tabela-ra-orc {
+    table-layout: fixed !important;
+  }
+
+  main table.tabela-ra-orc thead th:nth-child(1) {
+    width: 14% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(2) {
+    width: 20% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(3) {
+    width: 22% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(4) {
+    width: 13% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(5) {
+    width: 11% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(6) {
+    width: 12% !important;
+  }
+  main table.tabela-ra-orc thead th:nth-child(7) {
+    width: 8% !important;
+  }
   main .max-w-5xl:has(table),
   main .max-w-6xl:has(table),
   main .max-w-7xl:has(table) {

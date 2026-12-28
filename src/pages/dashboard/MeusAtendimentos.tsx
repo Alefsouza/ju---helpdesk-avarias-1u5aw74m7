@@ -135,9 +135,11 @@ export default function MeusAtendimentos() {
 
   // Larguras RELATIVAS: viram porcentagem na renderização, então a tabela
   // sempre cabe na tela (sem barra de rolagem horizontal).
+  // R.A. maior (cabe "002122026/122" inteiro) e Título menor, porque nem
+  // todo título é longo (pedido do dono, 28/12/2026).
   const defaultWidths: Record<string, number> = {
-    pia: 100,
-    titulo: 200,
+    pia: 175,
+    titulo: 170,
     solicitante: 140,
     prioridade: 110,
     colaborador: 130,
@@ -146,8 +148,9 @@ export default function MeusAtendimentos() {
     acoes: 100,
   }
 
-  // v3: quem já tinha larguras salvas recebe as novas proporções.
-  const LARGURAS_KEY = 'atendimentos_col_widths_v3'
+  // v4: mudou a proporção (R.A. maior, Título menor), então quem tinha
+  // larguras salvas recebe as novas.
+  const LARGURAS_KEY = 'atendimentos_col_widths_v4'
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
     try {
@@ -1097,7 +1100,7 @@ export default function MeusAtendimentos() {
                     style={colStyle('pia')}
                   >
                     <div className="flex items-center gap-1 pr-2">
-                      <span className="break-words whitespace-normal">R.A.</span>
+                      <span className="break-words whitespace-normal celula-ra">R.A.</span>
                       <ArrowUpDown className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-slate-600" />
                     </div>
                     <div
@@ -1217,7 +1220,7 @@ export default function MeusAtendimentos() {
                     <TableCell className="align-middle">
                       <div className="flex items-center gap-1">
                         <div
-                          className="font-semibold text-slate-700 break-words whitespace-normal"
+                          className="font-semibold text-slate-700 break-words whitespace-normal celula-ra"
                           title={c.pia || ''}
                         >
                           {c.pia || '—'}

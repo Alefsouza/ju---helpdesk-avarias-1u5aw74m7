@@ -202,7 +202,9 @@ export default function Juridico() {
       <Table>
         <TableHeader>
           <TableRow className="bg-slate-50">
-            <TableHead>R.A.</TableHead>
+            <TableHead>
+              <span className="celula-ra">R.A.</span>
+            </TableHead>
             <TableHead>Título</TableHead>
             <TableHead>Solicitante</TableHead>
             <TableHead>Prioridade</TableHead>
@@ -220,7 +222,7 @@ export default function Juridico() {
               onClick={() => goToDetails(c.id)}
             >
               <TableCell>
-                <div className="font-semibold text-slate-700">{c.pia || '—'}</div>
+                <div className="font-semibold text-slate-700 celula-ra">{c.pia || '—'}</div>
               </TableCell>
               <TableCell>
                 <div className="font-medium text-slate-900 line-clamp-1">{c.titulo}</div>
@@ -266,7 +268,9 @@ export default function Juridico() {
           <TableRow className="bg-slate-50">
             <TableHead>Título</TableHead>
             <TableHead>Solicitante</TableHead>
-            <TableHead>R.A.</TableHead>
+            <TableHead>
+              <span className="celula-ra">R.A.</span>
+            </TableHead>
             <TableHead>Motorista</TableHead>
             <TableHead>Registro</TableHead>
             <TableHead>Prioridade</TableHead>
@@ -288,7 +292,9 @@ export default function Juridico() {
               <TableCell className="text-sm">
                 <span className="font-medium text-slate-700">{c.nome_usuario}</span>
               </TableCell>
-              <TableCell className="text-sm font-medium text-slate-600">{c.pia || '—'}</TableCell>
+              <TableCell className="text-sm font-medium text-slate-600 celula-ra">
+                {c.pia || '—'}
+              </TableCell>
               <TableCell className="text-sm text-slate-600">{c.motorista_nome}</TableCell>
               <TableCell className="text-sm text-slate-600">{c.motorista_registro}</TableCell>
               <TableCell>

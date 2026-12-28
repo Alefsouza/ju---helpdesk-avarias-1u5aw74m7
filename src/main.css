@@ -237,8 +237,8 @@
   .tabela-atendimentos th,
   .tabela-atendimentos td {
     white-space: normal !important;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
   }
 
   /* Títulos centralizados na vertical (pedido do dono, 28/12/2026). */
@@ -269,8 +269,8 @@
   main th,
   main td {
     white-space: normal !important;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
   }
 
   /* Telas como Orçamentos Devolvidos e Finalizados gravam a largura de cada

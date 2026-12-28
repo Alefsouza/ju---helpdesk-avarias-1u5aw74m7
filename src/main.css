@@ -291,9 +291,9 @@
   /* As telas limitavam a lista a 1024-1152px; Atendimentos usa a tela
      inteira. Aqui o limite sai, então as colunas têm mais espaço e nada
      precisa ser cortado. Só layout. */
-  main .max-w-5xl,
-  main .max-w-6xl,
-  main .max-w-7xl {
+  main .max-w-5xl:has(table),
+  main .max-w-6xl:has(table),
+  main .max-w-7xl:has(table) {
     max-width: none !important;
   }
 

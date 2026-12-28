@@ -199,7 +199,7 @@ export default function Juridico() {
 
   const renderSinistroDesktopTable = () => (
     <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-hidden">
-      <Table>
+      <Table className="tabela-ra-jur-sin">
         <TableHeader>
           <TableRow className="bg-slate-50">
             <TableHead>
@@ -263,7 +263,7 @@ export default function Juridico() {
 
   const renderOriginalDesktopTable = () => (
     <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-hidden">
-      <Table>
+      <Table className="tabela-ra-jur">
         <TableHeader>
           <TableRow className="bg-slate-50">
             <TableHead>Título</TableHead>

@@ -279,7 +279,10 @@
      são a de Atendimentos (essa tem tratamento próprio e leva a classe
      `tabela-fixa`) as larguras fixas são neutralizadas e o navegador
      distribui as colunas pelo conteúdo, sempre dentro da tela. Só layout. */
-  main table:not(.tabela-fixa):not(.tabela-ra-fin):not(.tabela-ra-orc) {
+  main
+    table:not(.tabela-fixa):not(.tabela-ra-fin):not(.tabela-ra-orc):not(.tabela-ra-jur):not(
+      .tabela-ra-jur-sin
+    ) {
     table-layout: auto !important;
   }
 
@@ -352,6 +355,79 @@
   }
   main table.tabela-ra-orc thead th:nth-child(7) {
     width: 8% !important;
+  }
+
+  /*
+   * Jurídico (pedido do dono, 28/12/2026): a coluna de R.A. também estava
+   * estreita e o número "002122026/122" caía em duas linhas. Aqui as colunas
+   * são proporcionais e o R.A. fica mais largo.
+   *
+   * Variante SINISTRO (8 colunas):
+   * R.A. · Título · Solicitante · Prioridade · Colaborador · Status ·
+   * Última Atualização · Ação
+   */
+  main table.tabela-ra-jur-sin {
+    table-layout: fixed !important;
+  }
+
+  main table.tabela-ra-jur-sin thead th:nth-child(1) {
+    width: 15% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(2) {
+    width: 21% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(3) {
+    width: 13% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(4) {
+    width: 10% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(5) {
+    width: 13% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(6) {
+    width: 11% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(7) {
+    width: 12% !important;
+  }
+  main table.tabela-ra-jur-sin thead th:nth-child(8) {
+    width: 5% !important;
+  }
+
+  /* Variante ORIGINAL (9 colunas):
+     Título · Solicitante · R.A. · Motorista · Registro · Prioridade ·
+     Status Jurídico · Data · Ação */
+  main table.tabela-ra-jur {
+    table-layout: fixed !important;
+  }
+
+  main table.tabela-ra-jur thead th:nth-child(1) {
+    width: 20% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(2) {
+    width: 12% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(3) {
+    width: 13% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(4) {
+    width: 12% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(5) {
+    width: 10% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(6) {
+    width: 8% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(7) {
+    width: 11% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(8) {
+    width: 9% !important;
+  }
+  main table.tabela-ra-jur thead th:nth-child(9) {
+    width: 5% !important;
   }
   main .max-w-5xl:has(table),
   main .max-w-6xl:has(table),

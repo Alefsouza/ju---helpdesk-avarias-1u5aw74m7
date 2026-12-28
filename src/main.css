@@ -213,6 +213,33 @@
   tbody tr {
     border-color: hsl(145 45% 90%) !important;
   }
+
+  /*
+   * Lista de Atendimentos: sempre na largura da tela (28/12/2026 — pedido do dono).
+   *
+   * O componente de tabela embrulha a tabela num div com `overflow-auto`; se a
+   * tabela pedir mais largura que o espaço, aparece a barra horizontal e a última
+   * coluna (Ações) some. Aqui a tabela é obrigada a 100% com colunas fixas, o
+   * embrulho não rola na horizontal e o texto quebra linha em vez de empurrar.
+   * Só layout: nenhuma coluna, dado ou regra muda.
+   */
+  .tabela-atendimentos,
+  .tabela-atendimentos > div {
+    overflow-x: hidden !important;
+  }
+
+  .tabela-atendimentos table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+
+  .tabela-atendimentos th,
+  .tabela-atendimentos td {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
 }
 
 @layer utilities {

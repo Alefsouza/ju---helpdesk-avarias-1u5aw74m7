@@ -277,8 +277,24 @@
     vertical-align: middle !important;
   }
 
-  main thead th > div {
-    align-items: center;
+  /* Nada de texto cortado nas tabelas (28/12/2026 — pedido do dono).
+     As telas usam `truncate` e `line-clamp-2`, que cortam o conteúdo com
+     "...". Aqui esses cortes são desfeitos e o texto passa a quebrar linha,
+     então a informação inteira aparece. Só apresentação. */
+  main table .truncate,
+  main table .line-clamp-1,
+  main table .line-clamp-2,
+  main table .line-clamp-3 {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    display: block !important;
+  }
+
+  main table [class*='max-w-'] {
+    max-width: none !important;
   }
 
   /* O embrulho da tabela não rola na horizontal: com a tabela em 100% e o

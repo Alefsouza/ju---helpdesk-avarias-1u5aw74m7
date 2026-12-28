@@ -136,14 +136,14 @@ export default function MeusAtendimentos() {
   // Larguras RELATIVAS: viram porcentagem na renderização, então a tabela
   // sempre cabe na tela (sem barra de rolagem horizontal).
   const defaultWidths: Record<string, number> = {
-    pia: 130,
-    titulo: 320,
-    solicitante: 170,
-    prioridade: 115,
-    colaborador: 165,
-    status: 145,
-    atualizacao: 150,
-    acoes: 155,
+    pia: 120,
+    titulo: 290,
+    solicitante: 155,
+    prioridade: 105,
+    colaborador: 150,
+    status: 135,
+    atualizacao: 130,
+    acoes: 115,
   }
 
   // v3: quem já tinha larguras salvas recebe as novas proporções.
@@ -766,7 +766,7 @@ export default function MeusAtendimentos() {
       return (
         <Badge
           variant="outline"
-          className="whitespace-nowrap bg-slate-100 text-slate-500 border-slate-200"
+          className="whitespace-nowrap px-2 text-[10px] leading-4 bg-slate-100 text-slate-500 border-slate-200"
         >
           NÃO DEFINIDA
         </Badge>
@@ -778,7 +778,10 @@ export default function MeusAtendimentos() {
       urgente: 'bg-red-600 text-white border-red-700',
     }
     return (
-      <Badge variant="outline" className={cn('whitespace-nowrap', colors[priority] || '')}>
+      <Badge
+        variant="outline"
+        className={cn('whitespace-nowrap px-2 text-[10px] leading-4', colors[priority] || '')}
+      >
         {priority.toUpperCase()}
       </Badge>
     )
@@ -1323,7 +1326,7 @@ export default function MeusAtendimentos() {
                           size="sm"
                           onClick={() => navigateToDetails(c.id)}
                           title="Abrir Atendimento"
-                          className="h-8 w-8 p-0 shrink-0"
+                          className="h-7 w-7 p-0 shrink-0"
                         >
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Button>

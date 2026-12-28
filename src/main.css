@@ -273,8 +273,28 @@
     word-break: break-word;
   }
 
-  main thead th {
-    vertical-align: middle !important;
+  /* Telas como Orçamentos Devolvidos e Finalizados gravam a largura de cada
+     coluna em PIXELS e o `minWidth: 'max-content'` direto no elemento — foi
+     isso que criou a barra e escondeu a coluna Ações. Nas tabelas que NÃO
+     são a de Atendimentos (essa tem tratamento próprio e leva a classe
+     `tabela-fixa`) as larguras fixas são neutralizadas e o navegador
+     distribui as colunas pelo conteúdo, sempre dentro da tela. Só layout. */
+  main table:not(.tabela-fixa) {
+    table-layout: auto !important;
+  }
+
+  main table:not(.tabela-fixa) thead th {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  /* As telas limitavam a lista a 1024-1152px; Atendimentos usa a tela
+     inteira. Aqui o limite sai, então as colunas têm mais espaço e nada
+     precisa ser cortado. Só layout. */
+  main .max-w-5xl,
+  main .max-w-6xl,
+  main .max-w-7xl {
+    max-width: none !important;
   }
 
   /* Nada de texto cortado nas tabelas (28/12/2026 — pedido do dono).

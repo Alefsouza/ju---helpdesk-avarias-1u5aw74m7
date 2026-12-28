@@ -249,6 +249,43 @@
   .tabela-atendimentos thead th > div {
     align-items: center;
   }
+
+  /*
+   * Demais telas do sidebar (28/12/2026 — pedido do dono): a mesma
+   * configuração da tela de Atendimentos para todas as tabelas do sistema.
+   * Aqui o componente de tabela embrulha tudo num div com `overflow-auto` e
+   * as telas pedem largura em pixels (min-width: max-content), o que cria a
+   * barra horizontal e esconde a última coluna. As regras abaixo valem só
+   * dentro do <main> (não pegam a tabela da tela de Atendimentos, que tem
+   * tratamento próprio): tabela na largura disponível, colunas proporcionais,
+   * texto quebrando linha e títulos centralizados na vertical.
+   * Somente layout: nenhuma coluna, dado, consulta ou regra muda.
+   */
+  main table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  main th,
+  main td {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  main thead th {
+    vertical-align: middle !important;
+  }
+
+  main thead th > div {
+    align-items: center;
+  }
+
+  /* O embrulho da tabela não rola na horizontal: com a tabela em 100% e o
+     texto quebrando, ela cabe e a barra some. */
+  main div:has(> table) {
+    overflow-x: hidden !important;
+  }
 }
 
 @layer utilities {

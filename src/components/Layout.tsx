@@ -36,6 +36,7 @@ import {
   RotateCcw,
   Search,
   MapPin,
+  ChevronDown,
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEffect, useState } from 'react'
@@ -43,6 +44,14 @@ import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import logoBranco from '@/assets/logo_branco_transparente_nitido-80a6a.png'
 import { NotificationsDropdown } from '@/components/NotificationsDropdown'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 /**
  * Saudação do cabeçalho (28/12/2026 — alinhamento visual com o Gestão de CNH).
@@ -715,18 +724,8 @@ function AppSidebar() {
                 </>
               )}
 
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={location.pathname === '/dashboard/perfil'}
-                  className="data-[active=true]:bg-transparent data-[active=true]:text-[#c8e6c9] hover:bg-[#c8e6c9]/10 hover:text-[#c8e6c9] text-white transition-colors"
-                >
-                  <Link to="/dashboard/perfil">
-                    <User />
-                    <span>Perfil</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {/* Perfil saiu do menu lateral (28/12/2026 — pedido do dono):
+                  agora abre pelo ícone da foto no cabeçalho. */}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -891,8 +890,9 @@ function useRealtimeNotifications(
 }
 
 export default function Layout() {
-  const { user, profile, loading } = useAuth()
+  const { user, profile, loading, signOut } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const isAuthRoute =
     location.pathname === '/' ||
     location.pathname === '/cadastro' ||
@@ -1134,20 +1134,59 @@ export default function Layout() {
               )}
             </div>
             <NotificationsDropdown />
-            <div className="text-sm font-medium text-foreground hidden sm:flex items-center gap-2">
-              {profile?.foto_url ? (
-                <img
-                  src={profile.foto_url}
-                  alt={profile.nome_completo || 'Avatar'}
-                  className="w-8 h-8 rounded-full object-cover border border-border"
-                />
-              ) : (
-                <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold uppercase">
-                  {(profile?.nome_completo || user?.email)?.[0]}
-                </span>
-              )}
-              <span className="hidden xl:inline">{profile?.nome_completo || user?.email}</span>
-            </div>
+            {/* Avatar com menu (28/12/2026 — pedido do dono): o Perfil saiu do
+                sidebar e passa a abrir por aqui, no clique da foto. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir menu do usuário"
+                  className="flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {profile?.foto_url ? (
+                    <img
+                      src={profile.foto_url}
+                      alt={profile.nome_completo || 'Avatar'}
+                      className="w-9 h-9 rounded-full object-cover border border-border"
+                    />
+                  ) : (
+                    <span className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold uppercase text-sm">
+                      {(profile?.nome_completo || user?.email)?.[0]}
+                    </span>
+                  )}
+                  <ChevronDown className="h-4 w-4 text-muted-foreground hidden sm:block" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-foreground truncate">
+                      {profile?.nome_completo || 'Usuário'}
+                    </span>
+                    <span className="text-xs text-muted-foreground truncate">{user?.email}</span>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer gap-2"
+                  onSelect={() => navigate('/dashboard/perfil')}
+                >
+                  <User className="h-4 w-4" />
+                  Meu perfil
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer gap-2 text-red-600 focus:text-red-600"
+                  onSelect={() => {
+                    signOut()
+                    navigate('/', { replace: true })
+                  }}
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto animate-fade-in">

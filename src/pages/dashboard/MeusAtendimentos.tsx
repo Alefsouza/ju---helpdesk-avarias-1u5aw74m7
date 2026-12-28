@@ -1084,10 +1084,10 @@ export default function MeusAtendimentos() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-md border bg-white shadow-sm overflow-hidden w-full relative select-none">
+          <div className="tabela-atendimentos hidden md:block rounded-md border bg-white shadow-sm overflow-hidden w-full relative select-none">
             <Table
               style={{ tableLayout: 'fixed' }}
-              className="w-full [&_th]:h-9 [&_th]:px-2 [&_td]:px-2 [&_td]:py-2 [&_td]:text-[13px]"
+              className="w-full [&_th]:h-9 [&_th]:whitespace-normal [&_th]:px-2 [&_th]:align-bottom [&_td]:px-2 [&_td]:py-2 [&_td]:text-[13px]"
             >
               <TableHeader>
                 <TableRow className="bg-slate-50">

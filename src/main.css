@@ -527,6 +527,38 @@
   }
 
   /*
+   * NO CELULAR A TABELA ROLA NA HORIZONTAL (29/12/2026 — pedido do dono).
+   *
+   * A regra acima (28/12/2026) foi feita para o DESKTOP, para acabar com a barra
+   * de rolagem horizontal. No celular ela virou defeito: a tabela tem 7-8 colunas
+   * e, sem poder rolar, Nome / Data / Aprovações / Documentos ficavam
+   * inacessíveis — a tela “não anda” para o lado.
+   *
+   * Aqui, só abaixo de 768px: o embrulho volta a rolar na horizontal e a tabela
+   * mantém a largura das colunas. No desktop nada muda.
+   */
+  @media (max-width: 768px) {
+    main:not(.main-operacional) div:has(> table) {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    main:not(.main-operacional) table {
+      width: auto !important;
+      min-width: 100% !important;
+    }
+
+    /* Título não pode quebrar em 3 linhas: mantém a coluna legível. */
+    main:not(.main-operacional) thead th {
+      white-space: nowrap !important;
+    }
+
+    main:not(.main-operacional) tbody td {
+      min-width: 88px;
+    }
+  }
+
+  /*
    * Telas operacionais no celular (OS - Manutenção e Carros Liberados,
    * 28/12/2026 — pedido do dono): a tabela NÃO é comprimida. As colunas
    * mantêm a largura mínima e o embrulho ROLA na horizontal, então dá para

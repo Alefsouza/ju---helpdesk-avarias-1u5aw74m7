@@ -304,18 +304,61 @@
     min-height: 0 !important;
   }
 
+  /*
+   * ROLAGEM NO CELULAR (29/12/2026 — pedido do dono; 2ª rodada).
+   *
+   * Sintoma: em telas como Vales para Aprovação o conteúdo não descia no
+   * celular e o fim da lista ficava atrás da barra do navegador.
+   *
+   * Duas causas, as duas de LAYOUT (nenhuma regra de negócio):
+   *
+   * 1) O inset do layout só tinha `min-h-screen`: crescia com o conteúdo. Quem
+   *    rola é o <main> interno, mas um elemento com `overflow:auto` que tem a
+   *    ALTURA DO PRÓPRIO CONTEÚDO não tem o que rolar — não existe área de
+   *    rolagem.
+   * 2) Quando o Radix abre o Select (“Filtrar departamento”), um Dialog ou um
+   *    menu, ele grava `overflow:hidden` no <body> e marca data-scroll-locked.
+   *    Aí NEM a página inteira rola — a tela congela de vez.
+   *
+   * Correção no CELULAR: o documento volta a ser a área de rolagem (fluxo
+   * normal), então nada depende de altura calculada nem de `overflow:auto`
+   * interno, e o `overflow:hidden` que o Radix põe no body é anulado no eixo Y
+   * (o X continua travado, para não aparecer barra horizontal). O fim do
+   * conteúdo reserva o espaço da barra do navegador in-app (~92 px).
+   *
+   * No DESKTOP nada muda: inset com altura da tela e o <main> rolando.
+   * Medido em 390×844 e 1366×768 com o CSS publicado.
+   */
   .main-conteudo {
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
   }
 
-  /* No celular o navegador (inclusive o interno do WhatsApp) desenha uma barra
-     no rodapé. Ela fica SOBRE a página e cobria as últimos itens da lista.
-     Aqui o fim do conteúdo reserva esse espaço. Medido em 390×844: com 7rem a
-     última linha termina em 707px e a barra começa em 752px. */
   @media (max-width: 768px) {
+    /* O documento inteiro rola: é o que o navegador do celular faz melhor. */
+    .app-inset {
+      height: auto !important;
+      max-height: none !important;
+      min-height: 100vh !important;
+      overflow: visible !important;
+    }
+
     .main-conteudo {
+      overflow: visible !important;
       padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* O Radix trava o body ao abrir Select/Dialog/menu. No celular isso matava
+       a rolagem da página inteira; aqui o eixo Y é devolvido. */
+    body[data-scroll-locked],
+    body[style*='overflow: hidden'],
+    body[style*='overflow:hidden'] {
+      overflow-y: auto !important;
+    }
+
+    /* O embrulho com `touch-action:none` (usado por carrossel) também impede o
+       gesto de rolar. */
+    .main-conteudo [style*='touch-action: none'] {
+      touch-action: pan-y !important;
     }
   }
 

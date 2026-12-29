@@ -60,10 +60,10 @@ export function useFotoColaborador(registro?: string | null) {
 
     const buscar = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke(
-          `${FUNCAO_FOTO}?registro=${encodeURIComponent(chave)}`,
-          { method: 'GET' },
-        )
+        const { data, error } = await supabase.functions.invoke(FUNCAO_FOTO, {
+          method: 'POST',
+          body: { registro: chave },
+        })
         if (cancelado) return
         if (error) {
           setUrl(null)

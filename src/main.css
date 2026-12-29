@@ -261,13 +261,21 @@
    * texto quebrando linha e títulos centralizados na vertical.
    * Somente layout: nenhuma coluna, dado, consulta ou regra muda.
    */
-  main table {
+  /*
+   * IMPORTANTE (28/12/2026): estas regras são SÓ para as telas do dashboard.
+   *
+   * As telas operacionais usadas no celular (OS - Manutenção e Carros
+   * Liberados) recebem a classe `main-operacional` no <main> e ficam fora
+   * daqui: nelas a tabela mantém a largura mínima das colunas e ROLA na
+   * horizontal, que é o comportamento pedido para o celular.
+   */
+  main:not(.main-operacional) table {
     width: 100% !important;
     min-width: 0 !important;
   }
 
-  main th,
-  main td {
+  main:not(.main-operacional) th,
+  main:not(.main-operacional) td {
     white-space: normal !important;
     overflow-wrap: break-word !important;
     word-break: normal !important;
@@ -279,7 +287,7 @@
      são a de Atendimentos (essa tem tratamento próprio e leva a classe
      `tabela-fixa`) as larguras fixas são neutralizadas e o navegador
      distribui as colunas pelo conteúdo, sempre dentro da tela. Só layout. */
-  main
+  main:not(.main-operacional)
     table:not(.tabela-fixa):not(.tabela-ra-fin):not(.tabela-ra-orc):not(.tabela-ra-jur):not(
       .tabela-ra-jur-sin
     ) {
@@ -376,9 +384,9 @@
   main table.tabela-ra-jur tbody td:nth-child(3) {
     min-width: 132px;
   }
-  main .max-w-5xl:has(table),
-  main .max-w-6xl:has(table),
-  main .max-w-7xl:has(table) {
+  main:not(.main-operacional) .max-w-5xl:has(table),
+  main:not(.main-operacional) .max-w-6xl:has(table),
+  main:not(.main-operacional) .max-w-7xl:has(table) {
     max-width: none !important;
   }
 
@@ -386,10 +394,10 @@
      As telas usam `truncate` e `line-clamp-2`, que cortam o conteúdo com
      "...". Aqui esses cortes são desfeitos e o texto passa a quebrar linha,
      então a informação inteira aparece. Só apresentação. */
-  main table .truncate,
-  main table .line-clamp-1,
-  main table .line-clamp-2,
-  main table .line-clamp-3 {
+  main:not(.main-operacional) table .truncate,
+  main:not(.main-operacional) table .line-clamp-1,
+  main:not(.main-operacional) table .line-clamp-2,
+  main:not(.main-operacional) table .line-clamp-3 {
     overflow: visible !important;
     text-overflow: clip !important;
     white-space: normal !important;
@@ -398,24 +406,40 @@
     display: block !important;
   }
 
-  main table [class*='max-w-'] {
+  main:not(.main-operacional) table [class*='max-w-'] {
     max-width: none !important;
   }
 
   /* Títulos centralizados na vertical também nas demais telas (mesma
      configuração da tela de Atendimentos). Só apresentação. */
-  main thead th {
+  main:not(.main-operacional) thead th {
     vertical-align: middle !important;
   }
 
-  main thead th > div {
+  main:not(.main-operacional) thead th > div {
     align-items: center;
   }
 
   /* O embrulho da tabela não rola na horizontal: com a tabela em 100% e o
      texto quebrando, ela cabe e a barra some. */
-  main div:has(> table) {
+  main:not(.main-operacional) div:has(> table) {
     overflow-x: hidden !important;
+  }
+
+  /*
+   * Telas operacionais no celular (OS - Manutenção e Carros Liberados,
+   * 28/12/2026 — pedido do dono): a tabela NÃO é comprimida. As colunas
+   * mantêm a largura mínima e o embrulho ROLA na horizontal, então dá para
+   * deslizar e ver a coluna de Ações em vez de o conteúdo sumir.
+   */
+  main.main-operacional div:has(> table) {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  main.main-operacional table {
+    width: auto !important;
+    min-width: 100% !important;
   }
 }
 

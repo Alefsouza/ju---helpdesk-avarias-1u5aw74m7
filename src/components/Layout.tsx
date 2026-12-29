@@ -1093,6 +1093,17 @@ export default function Layout() {
     return <Navigate to="/dashboard/autorizacao-vales-claudinei" replace />
   }
 
+  // Telas operacionais usadas no celular (28/12/2026 — pedido do dono):
+  // recebem `main-operacional` para a tabela MANTER a rolagem horizontal.
+  // As telas do dashboard seguem com a tabela ajustada à largura da tela.
+  const telasOperacionais = [
+    '/os-manutencao',
+    '/os-manutencao-leste',
+    '/carros-liberados-plantao',
+    '/carros-liberados-leste',
+  ]
+  const isTelaOperacional = telasOperacionais.includes(location.pathname)
+
   // Auth Layout
   if (isAuthRoute) {
     return <Outlet />
@@ -1189,7 +1200,12 @@ export default function Layout() {
             </DropdownMenu>
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto animate-fade-in">
+        <main
+          className={
+            'flex-1 p-4 sm:p-6 lg:p-8 overflow-auto animate-fade-in' +
+            (isTelaOperacional ? ' main-operacional' : '')
+          }
+        >
           <Outlet />
         </main>
       </SidebarInset>

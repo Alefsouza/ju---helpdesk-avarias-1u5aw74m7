@@ -725,7 +725,7 @@ export default function ValesAprovacao() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList>
+        <TabsList className="tabs-empilhadas">
           <TabsTrigger value="pendentes">
             Pendentes de Aprovação
             <span className="ml-2 text-xs rounded-full bg-muted px-2 py-0.5">

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
@@ -27,6 +27,7 @@ import {
   Loader2,
   CalendarIcon,
 } from 'lucide-react'
+import { FotoMotorista } from '@/components/FotoMotorista'
 
 const SINISTRO_DRAFT_KEY = 'draft-sinistro-form'
 
@@ -120,28 +121,15 @@ export function SinistroForm() {
   const toastMostrado = useRef(false)
 
   const sanitizeSinistroDraft = useCallback((raw: Record<string, any>) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+    const cleaned: Record<string, any> = { ...raw }
     try {
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-        return null
-      }
-
-      const cleaned: Record<string, any> = { ...raw }
-
       if (cleaned.dataOcorrencia != null && cleaned.dataOcorrencia !== '') {
-        try {
-          const d = new Date(cleaned.dataOcorrencia)
-          if (isNaN(d.getTime())) {
-            cleaned.dataOcorrencia = undefined
-          } else {
-            cleaned.dataOcorrencia = d
-          }
-        } catch {
-          cleaned.dataOcorrencia = undefined
-        }
+        const d = new Date(cleaned.dataOcorrencia)
+        cleaned.dataOcorrencia = isNaN(d.getTime()) ? undefined : d
       } else {
         cleaned.dataOcorrencia = undefined
       }
-
       const stringFields = [
         'titulo',
         'horaOcorrencia',
@@ -162,16 +150,12 @@ export function SinistroForm() {
         'terPlaca',
         'terModelo',
       ]
-
       for (const key of stringFields) {
-        if (typeof cleaned[key] !== 'string') {
-          cleaned[key] = ''
-        }
+        if (typeof cleaned[key] !== 'string') cleaned[key] = ''
       }
-
       return cleaned
     } catch (e) {
-      console.error('Falha ao sanitizar rascunho de sinistro, ignorando rascunho:', e)
+      console.error('Falha ao sanitizar rascunho de sinistro:', e)
       return null
     }
   }, [])
@@ -184,7 +168,7 @@ export function SinistroForm() {
     } catch {
       return null
     }
-  })()
+  })() as any
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -244,29 +228,8 @@ export function SinistroForm() {
     if (draftRestored && !toastMostrado.current) {
       toast.success('Rascunho recuperado com sucesso!')
       toastMostrado.current = true
-      try {
-        const dataObj = form.getValues('dataOcorrencia')
-        if (dataObj) {
-          if (typeof dataObj === 'string' || typeof dataObj === 'number') {
-            const parsedDate = new Date(dataObj)
-            if (!isNaN(parsedDate.getTime())) {
-              form.setValue('dataOcorrencia', parsedDate, { shouldValidate: true })
-            } else {
-              form.setValue('dataOcorrencia', undefined, { shouldValidate: false })
-            }
-          } else if (dataObj instanceof Date) {
-            if (isNaN(dataObj.getTime())) {
-              form.setValue('dataOcorrencia', undefined, { shouldValidate: false })
-            }
-          } else {
-            form.setValue('dataOcorrencia', undefined, { shouldValidate: false })
-          }
-        }
-      } catch (err) {
-        console.error('Erro ao normalizar dados restaurados de sinistro:', err)
-      }
     }
-  }, [draftRestored, form])
+  }, [draftRestored])
 
   const handleRelatoCocChange = (f: File | null) => {
     setRelatoCoc(f)
@@ -411,7 +374,11 @@ export function SinistroForm() {
         { nome: values.t2Nome || '', contato: values.t2Contato || '' },
         { nome: values.t3Nome || '', contato: values.t3Contato || '' },
       ]
-      const descricao = `${values.descricaoAcidente}\n\nTestemunhas:\n${testemunhas.map((t) => `${t.nome || '-'} - ${t.contato || '-'}`).join('\n')}\n\nDados do Terceiro:\n${values.terNome || '-'} - ${values.terContato || '-'}\n${values.terPlaca || '-'} - ${values.terModelo || '-'}`
+      const descricao = `${values.descricaoAcidente}\n\nTestemunhas:\n${testemunhas
+        .map((t) => `${t.nome || '-'} - ${t.contato || '-'}`)
+        .join(
+          '\n',
+        )}\n\nDados do Terceiro:\n${values.terNome || '-'} - ${values.terContato || '-'}\n${values.terPlaca || '-'} - ${values.terModelo || '-'}`
 
       const carroIdentificador = identifiedPrefixo || values.placaOnibus.replace(/\s/g, '')
       const tituloFinal = `${values.titulo} - Carro: ${carroIdentificador}`
@@ -538,7 +505,7 @@ export function SinistroForm() {
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
-                            variant="outline"
+                            variant={'outline'}
                             className={cn(
                               'justify-start text-left font-normal w-full',
                               !field.value && 'text-muted-foreground',
@@ -635,6 +602,7 @@ export function SinistroForm() {
                   </p>
                 )}
               </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="registroMotorista">Registro Motorista *</Label>
@@ -649,15 +617,25 @@ export function SinistroForm() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="nomeMotorista">Nome Motorista *</Label>
-                  <Input
-                    id="nomeMotorista"
-                    placeholder="Nome completo"
-                    {...form.register('nomeMotorista')}
-                  />
+                  {/* FOTO DO MOTORISTA (29/12/2026 — pedido do dono):
+                      círculo igual ao do vistoriador, ao lado do nome. */}
+                  <div className="flex items-center gap-3">
+                    <FotoMotorista
+                      registro={registroMotorista}
+                      nome={form.watch('nomeMotorista')}
+                      tamanho={44}
+                    />
+                    <Input
+                      id="nomeMotorista"
+                      placeholder="Nome completo"
+                      {...form.register('nomeMotorista')}
+                    />
+                  </div>
                   {errors.nomeMotorista && (
                     <p className="text-sm text-red-500">{errors.nomeMotorista.message}</p>
                   )}
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="registroCobrador">Registro Cobrador</Label>
                   <Input
@@ -671,16 +649,25 @@ export function SinistroForm() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="nomeCobrador">Nome Cobrador</Label>
-                  <Input
-                    id="nomeCobrador"
-                    placeholder="Nome completo"
-                    {...form.register('nomeCobrador')}
-                  />
+                  {/* FOTO DO COBRADOR (29/12/2026 — pedido do dono). */}
+                  <div className="flex items-center gap-3">
+                    <FotoMotorista
+                      registro={registroCobrador}
+                      nome={form.watch('nomeCobrador')}
+                      tamanho={44}
+                    />
+                    <Input
+                      id="nomeCobrador"
+                      placeholder="Nome completo"
+                      {...form.register('nomeCobrador')}
+                    />
+                  </div>
                   {errors.nomeCobrador && (
                     <p className="text-sm text-red-500">{errors.nomeCobrador.message}</p>
                   )}
                 </div>
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="descricaoAcidente">Descrição do Acidente *</Label>
                 <Textarea

@@ -14,6 +14,9 @@
     "espelho-danos-intranet": 5,
     "importar-frota-xlsx": 210,
     "unificar-chamados": 25,
-    "transferir-chamado": 17
+    "transferir-chamado": 17,
+    "ajustar-pdf": 1,
+    "carimbar-foto-motorista": 1,
+    "buscar-foto-colaborador": 4
   }
 }

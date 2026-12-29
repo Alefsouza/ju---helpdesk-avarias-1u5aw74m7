@@ -312,7 +312,7 @@ export function ValesAprovacaoTable({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto tabela-cartoes">
       <Table>
         <TableHeader>
           <TableRow>
@@ -352,7 +352,7 @@ export function ValesAprovacaoTable({
                     : ''
                 }`}
               >
-                <TableCell>
+                <TableCell data-label="Chamado">
                   <div className="flex flex-col gap-1">
                     <Link
                       to={`/dashboard/chamados/${chamado.id}`}
@@ -456,17 +456,17 @@ export function ValesAprovacaoTable({
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="font-mono text-sm text-slate-700">
+                <TableCell data-label="PIA" className="font-mono text-sm text-slate-700">
                   {chamado.pia || '-'}
                 </TableCell>
-                <TableCell>{driver.registro}</TableCell>
-                <TableCell>{driver.nome}</TableCell>
-                <TableCell>
+                <TableCell data-label="Registro do Motorista">{driver.registro}</TableCell>
+                <TableCell data-label="Nome do Motorista">{driver.nome}</TableCell>
+                <TableCell data-label="Data da Ocorrência">
                   {chamado.data_ocorrencia
                     ? format(new Date(chamado.data_ocorrencia + 'T12:00:00'), 'dd/MM/yyyy')
                     : '-'}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Aprovações">
                   <div className="flex items-center gap-2">
                     <div
                       className={`h-2 w-2 rounded-full ${
@@ -481,7 +481,7 @@ export function ValesAprovacaoTable({
                     </span>
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Documentos">
                   <div className="flex flex-col gap-1">
                     {orcamentoUrl && (
                       <button
@@ -519,7 +519,7 @@ export function ValesAprovacaoTable({
                   </div>
                 </TableCell>
                 {showActions && (
-                  <TableCell className="text-right">
+                  <TableCell data-label="Ações" className="text-right">
                     {(() => {
                       const userAprovacao = aprovacoes.find((a: any) => a.usuario_id === userId)
                       if (userAprovacao) {

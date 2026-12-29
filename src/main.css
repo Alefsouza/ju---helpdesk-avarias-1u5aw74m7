@@ -559,6 +559,84 @@
   }
 
   /*
+   * LISTA EM CARTÕES NO CELULAR (29/12/2026 — pedido do dono).
+   *
+   * Ele pediu: “essas opções todas na tela, sem arrastar para o lado; pode
+   * deixar uma embaixo da outra, fica mais responsivo”.
+   *
+   * Como fazer isso sem duplicar a tela em dois componentes (o que deixaria a
+   * manutenção pela metade): a tabela CONTINUA sendo a mesma, e só no celular
+   * cada linha vira um cartão. O nome da coluna aparece como rótulo acima do
+   * valor, tirado do `data-label` de cada célula. No desktop nada muda.
+   *
+   * Vale para a tabela marcada com `.tabela-cartoes` (Vales para Aprovação).
+   */
+  @media (max-width: 768px) {
+    .tabela-cartoes {
+      overflow-x: visible !important;
+    }
+
+    .tabela-cartoes table,
+    .tabela-cartoes tbody,
+    .tabela-cartoes tr,
+    .tabela-cartoes td {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* O cabeçalho não faz sentido em cartão: o rótulo vai em cada campo. */
+    .tabela-cartoes thead {
+      display: none !important;
+    }
+
+    .tabela-cartoes tr {
+      border: 1px solid hsl(var(--border)) !important;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      padding: 0.25rem 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tabela-cartoes tr:last-child {
+      margin-bottom: 0;
+    }
+
+    .tabela-cartoes td {
+      display: flex !important;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+      padding: 0.5rem 0 !important;
+      border-bottom: 1px solid hsl(145 45% 92%);
+      text-align: left !important;
+      white-space: normal !important;
+    }
+
+    .tabela-cartoes td:last-child {
+      border-bottom: 0;
+    }
+
+    /* Rótulo do campo, gerado a partir do data-label. */
+    .tabela-cartoes td[data-label]::before {
+      content: attr(data-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: hsl(var(--muted-foreground));
+    }
+
+    /* As ações ficam à esquerda, não empurradas para a direita. */
+    .tabela-cartoes td[data-label='Ações'] > div,
+    .tabela-cartoes td[data-label='Ações'] > div > div,
+    .tabela-cartoes td .justify-end {
+      justify-content: flex-start !important;
+      margin-left: 0 !important;
+    }
+  }
+
+  /*
    * Telas operacionais no celular (OS - Manutenção e Carros Liberados,
    * 28/12/2026 — pedido do dono): a tabela NÃO é comprimida. As colunas
    * mantêm a largura mínima e o embrulho ROLA na horizontal, então dá para

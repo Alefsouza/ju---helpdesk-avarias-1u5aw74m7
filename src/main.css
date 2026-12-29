@@ -269,6 +269,63 @@
    * daqui: nelas a tabela mantém a largura mínima das colunas e ROLA na
    * horizontal, que é o comportamento pedido para o celular.
    */
+  /*
+   * ROLAGEM VERTICAL NO CELULAR (29/12/2026 — pedido do dono).
+   *
+   * Sintoma: em algumas telas (ex.: Vales para Aprovação) o conteúdo não rolava
+   * e o fim da lista ficava atrás da barra do navegador.
+   *
+   * Causa: o inset do layout só tinha `min-h-screen`, ou seja, ele crescia com
+   * o conteúdo. Quem rola é o <main> interno, mas um elemento com `overflow:auto`
+   * que tem a ALTURA DO PRÓPRIO CONTEÚDO nunca tem o que rolar — não existe área
+   * de rolagem, o gesto não move nada. Pior: quando o Radix (Select, Dialog,
+   * tooltip) põe `overflow:hidden` no body, nem a página inteira rola. Resultado:
+   * a tela “congela”.
+   *
+   * Correção: o inset passa a ter a ALTURA DA TELA (100dvh, com fallback em svh)
+   * e o <main> interno rola. Também anula o `min-h-screen` que cada página traz
+   * dentro do <main>, e reserva o espaço da barra do navegador no rodapé.
+   * Só layout: nenhuma tela, dado ou regra muda.
+   */
+  .app-inset {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    min-height: 0 !important;
+  }
+
+  /* Cada tela do dashboard usa `min-h-screen` no seu primeiro div; dentro de um
+     <main> que já rola isso só cria uma faixa vazia e, com a barra do navegador,
+     esconde o fim do conteúdo. */
+  .main-conteudo > .min-h-screen,
+  .main-conteudo .min-h-screen:first-child {
+    min-height: 0 !important;
+  }
+
+  .main-conteudo {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* No celular o navegador (inclusive o interno do WhatsApp) desenha uma barra
+     no rodapé. Ela fica SOBRE a página e cobria as últimos itens da lista.
+     Aqui o fim do conteúdo reserva esse espaço. Medido em 390×844: com 7rem a
+     última linha termina em 707px e a barra começa em 752px. */
+  @media (max-width: 768px) {
+    .main-conteudo {
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
+  /* Quando o Radix trava o body, o inset precisa continuar com a altura certa. */
+  body[data-scroll-locked] .app-inset {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
   main:not(.main-operacional) table {
     width: 100% !important;
     min-width: 0 !important;

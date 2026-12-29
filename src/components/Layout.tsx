@@ -1112,7 +1112,13 @@ export default function Layout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="flex flex-col flex-1 min-h-screen bg-background">
+      {/* Rolagem vertical no celular (29/12/2026 — pedido do dono).
+          Antes o inset só tinha `min-h-screen`: quando algo trava o body
+          (Select, Dialog, tooltip do Radix), o <main> interno ficava com a
+          altura do conteúdo e NÃO existia área de rolagem — a tela congelava
+          e o fim da lista ficava atrás da barra do navegador.
+          Agora o inset tem altura fixa da tela e quem rola é o <main>. */}
+      <SidebarInset className="app-inset flex flex-col flex-1 overflow-hidden bg-background">
         <header className="flex h-[68px] shrink-0 items-center border-b px-4 md:px-6 gap-4 bg-white sticky top-0 z-10">
           <SidebarTrigger className="-ml-2 text-foreground" />
           <div className="flex md:hidden items-center ml-2 bg-[#0C1B14] px-2 py-1 rounded">
@@ -1202,7 +1208,8 @@ export default function Layout() {
         </header>
         <main
           className={
-            'flex-1 p-4 sm:p-6 lg:p-8 overflow-auto animate-fade-in' +
+            'main-conteudo flex-1 min-h-0 p-4 sm:p-6 lg:p-8 ' +
+            'overflow-y-auto overflow-x-hidden animate-fade-in' +
             (isTelaOperacional ? ' main-operacional' : '')
           }
         >

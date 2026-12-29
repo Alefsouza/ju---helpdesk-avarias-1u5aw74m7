@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Camera, X, Loader2, ImagePlus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { useDraft } from '@/hooks/use-draft'
+import { FotoMotorista } from '@/components/FotoMotorista'
 
 import {
   Card,
@@ -454,7 +455,17 @@ export default function VistoriaForm() {
                     <FormItem>
                       <FormLabel>Nome do Motorista</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nome completo" {...field} />
+                        {/* FOTO DO MOTORISTA (28/12/2026 — pedido do dono):
+                            círculo igual ao do sistema de Pagamentos, ao lado
+                            do nome; clique abre a foto ampliada. */}
+                        <div className="flex items-center gap-3">
+                          <FotoMotorista
+                            registro={registroMotorista}
+                            nome={field.value}
+                            tamanho={48}
+                          />
+                          <Input placeholder="Nome completo" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

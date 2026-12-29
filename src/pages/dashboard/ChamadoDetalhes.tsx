@@ -85,6 +85,7 @@ import { useRegistroNome } from '@/hooks/use-registro-nome'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ChatInternoChamado } from '@/components/ChatInternoChamado'
 import { DialogDescription } from '@/components/ui/dialog'
+import { DocumentViewerModal } from '@/components/DocumentViewerModal'
 import {
   dispararEmailAnexoVale,
   tipoDocumentoAnexo,
@@ -3152,10 +3153,19 @@ export default function ChamadoDetalhes() {
   const handleViewInternal = (anexo: AnexoInterno) => {
     handleDocumentAction(anexo.id, anexo.arquivo_url, anexo.nome_arquivo, 'view')
   }
-
   const handleDownloadInternal = (anexo: AnexoInterno) => {
     handleDocumentAction(anexo.id, anexo.arquivo_url, anexo.nome_arquivo, 'download')
   }
+
+  /** Anexo é a foto do motorista? (nome gravado pelo Espelho de Danos) */
+  const eFotoMotorista = (nomeArquivo?: string | null): boolean =>
+    String(nomeArquivo || '')
+      .toLowerCase()
+      .startsWith('foto do motorista')
+
+  // Zoom da foto do motorista anexada (28/12/2026 — pedido do dono).
+  // Reaproveita o visualizador do sistema, que já tem zoom.
+  const [fotoMotoristaZoom, setFotoMotoristaZoom] = useState<AnexoInterno | null>(null)
 
   const getAnexoStorageInfo = (url: string) => {
     let bucket = 'chamados'
@@ -4989,7 +4999,24 @@ export default function ChamadoDetalhes() {
                       className="flex items-center justify-between p-2 rounded-md border bg-amber-50/30"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="h-4 w-4 text-amber-600 shrink-0" />
+                        {eFotoMotorista(anexo.nome_arquivo) ? (
+                          // FOTO DO MOTORISTA (28/12/2026 — pedido do dono):
+                          // miniatura circular; o clique abre a foto ampliada.
+                          <button
+                            type="button"
+                            onClick={() => setFotoMotoristaZoom(anexo)}
+                            className="shrink-0 cursor-zoom-in rounded-full"
+                            title="Ampliar foto do motorista"
+                          >
+                            <img
+                              src={anexo.arquivo_url}
+                              alt={anexo.nome_arquivo}
+                              className="h-10 w-10 rounded-full border border-amber-200 object-cover transition-shadow hover:ring-2 hover:ring-emerald-400"
+                            />
+                          </button>
+                        ) : (
+                          <FileText className="h-4 w-4 text-amber-600 shrink-0" />
+                        )}
                         <div className="min-w-0">
                           <p
                             className="text-xs font-medium text-slate-900 truncate"

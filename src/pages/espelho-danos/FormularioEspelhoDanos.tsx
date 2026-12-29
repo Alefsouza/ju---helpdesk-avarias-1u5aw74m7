@@ -3,13 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Camera, X, AlertCircle } from 'lucide-react'
+import { Camera, X, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { generateUUID } from '@/lib/utils'
 import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { useAuth } from '@/hooks/use-auth'
 import { useDraft } from '@/hooks/use-draft'
+
 import {
   Form,
   FormControl,
@@ -40,6 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { FotoMotorista, useFotoColaborador } from '@/components/FotoMotorista'
 
 const formSchema = z.object({
   numero_os: z.string().min(1, 'Campo obrigatório'),
@@ -112,6 +114,59 @@ export default function FormularioEspelhoDanos() {
 
   const draftKey = `draft-espelho-${id || 'new'}`
   const { draftRestored, clearDraft, setDraftRestored } = useDraft(form, draftKey)
+
+  // FOTO DO MOTORISTA (28/12/2026 — pedido do dono): a foto aparece no mesmo
+  // lugar onde o nome aparece, assim que o registro é digitado.
+  const registroMotorista = form.watch('registro_motorista')
+  const { url: fotoMotorista } = useFotoColaborador(registroMotorista)
+
+  const [buscandoMotorista, setBuscandoMotorista] = useState(false)
+  const [motoristaEncontrado, setMotoristaEncontrado] = useState<boolean | null>(null)
+
+  // Ao digitar o registro, preenche o nome do motorista (base de registros).
+  useEffect(() => {
+    const bruto = String(registroMotorista || '').trim()
+    if (!bruto) {
+      setMotoristaEncontrado(null)
+      return
+    }
+
+    const timer = setTimeout(async () => {
+      setBuscandoMotorista(true)
+      try {
+        const normalizado = bruto.replace(/^0+(?!$)/, '')
+        const { data, error } = await supabase
+          .from('registros')
+          .select('registro, nome')
+          .ilike('registro', `%${normalizado}`)
+          .limit(20)
+
+        if (error) throw error
+
+        const achado = (data || []).find(
+          (r: any) => String(r.registro).replace(/^0+(?!$)/, '') === normalizado,
+        )
+
+        if (achado?.nome) {
+          if (form.getValues('nome_motorista') !== achado.nome) {
+            form.setValue('nome_motorista', achado.nome, {
+              shouldValidate: true,
+              shouldDirty: true,
+            })
+          }
+          setMotoristaEncontrado(true)
+        } else {
+          setMotoristaEncontrado(false)
+        }
+      } catch {
+        setMotoristaEncontrado(false)
+      } finally {
+        setBuscandoMotorista(false)
+      }
+    }, 450)
+
+    return () => clearTimeout(timer)
+  }, [registroMotorista, form])
 
   useEffect(() => {
     if (profile?.garagem) {
@@ -236,6 +291,44 @@ export default function FormularioEspelhoDanos() {
       if (docError) {
         console.error(docError)
         throw new Error('Erro ao registrar documento.')
+      }
+
+      // FOTO DO MOTORISTA NOS ANEXOS INTERNOS (28/12/2026 — pedido do dono):
+      // a mesma foto que aparece no formulário fica anexada ao chamado, para
+      // ser aberta com zoom depois. Se o motorista não tem foto, nada é
+      // anexado e o espelho segue normalmente.
+      try {
+        if (fotoMotorista) {
+          const resposta = await fetch(fotoMotorista)
+          if (resposta.ok) {
+            const bytes = new Uint8Array(await resposta.arrayBuffer())
+            const registroLimpo = String(values.registro_motorista).replace(/\D/g, '')
+            const caminho = `motorista/${registroLimpo}-${Date.now()}.jpg`
+            const { error: upFotoErr } = await supabase.storage
+              .from('anexos_chamados_interno')
+              .upload(caminho, bytes, { contentType: 'image/jpeg', upsert: true })
+
+            if (!upFotoErr) {
+              const { data: pub } = supabase.storage
+                .from('anexos_chamados_interno')
+                .getPublicUrl(caminho)
+
+              const nomeArquivo = `Foto do motorista - ${values.nome_motorista} (${values.registro_motorista}).jpg`
+
+              await supabase.from('anexos_chamado_interno').insert({
+                chamado_id: id,
+                usuario_id: user?.id,
+                arquivo_url: pub.publicUrl,
+                nome_arquivo: nomeArquivo,
+                tamanho_bytes: bytes.length,
+                tipo_arquivo: 'image/jpeg',
+              } as any)
+            }
+          }
+        }
+      } catch (errFoto) {
+        // Anexo da foto é complementar: nunca impede o envio do espelho.
+        console.error('Não foi possível anexar a foto do motorista:', errFoto)
       }
 
       clearDraft()
@@ -514,8 +607,28 @@ export default function FormularioEspelhoDanos() {
                     <FormItem>
                       <FormLabel>Registro do Motorista *</FormLabel>
                       <FormControl>
-                        <Input placeholder="Informe o registro do motorista" {...field} />
+                        <div className="relative">
+                          <Input placeholder="Informe o registro do motorista" {...field} />
+                          {buscandoMotorista && (
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                            </div>
+                          )}
+                          {!buscandoMotorista && motoristaEncontrado === true && (
+                            <div
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                              title="Motorista localizado"
+                            >
+                              <CheckCircle2 className="h-4 w-4 text-green-500" />
+                            </div>
+                          )}
+                        </div>
                       </FormControl>
+                      {motoristaEncontrado === true && (
+                        <p className="text-[0.8rem] text-green-600 font-medium">
+                          Motorista localizado na base de dados.
+                        </p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -527,7 +640,17 @@ export default function FormularioEspelhoDanos() {
                     <FormItem>
                       <FormLabel>Nome do Motorista *</FormLabel>
                       <FormControl>
-                        <Input placeholder="Informe o nome do motorista" {...field} />
+                        {/* FOTO DO MOTORISTA (28/12/2026 — pedido do dono):
+                            círculo igual ao do sistema de Pagamentos, ao lado
+                            do nome; clique abre a foto ampliada. */}
+                        <div className="flex items-center gap-3">
+                          <FotoMotorista
+                            registro={registroMotorista}
+                            nome={field.value}
+                            tamanho={48}
+                          />
+                          <Input placeholder="Informe o nome do motorista" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

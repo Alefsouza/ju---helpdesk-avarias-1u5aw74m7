@@ -4291,7 +4291,11 @@ export default function ChamadoDetalhes() {
   const hasDocumentoComValor = documentosChamado.some(
     (d) => d.valor_orcamento && d.valor_orcamento > 0,
   )
-  const canGenerateVale = !!orcamentoDoc || hasOrcamentoInterno || hasDocumentoComValor
+  // Exceção pontual decidida pelo usuário: no chamado 003082026/128 o botão
+  // "Gerar Autorização de Desconto" fica ativo mesmo sem orçamento anexado.
+  const isChamadoExcecaoVale = (chamado?.pia || '').trim() === '003082026/128'
+  const canGenerateVale =
+    isChamadoExcecaoVale || !!orcamentoDoc || hasOrcamentoInterno || hasDocumentoComValor
 
   const getAcaoText = (acao: string, userNome: string) => {
     switch (acao) {

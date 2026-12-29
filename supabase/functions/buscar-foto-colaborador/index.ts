@@ -24,8 +24,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers':
-    'authorization, apikey, x-api-key, x-client-info, content-type',
+  'Access-Control-Allow-Headers': 'authorization, apikey, x-api-key, x-client-info, content-type',
   'Access-Control-Max-Age': '86400',
 }
 
@@ -91,8 +90,7 @@ Deno.serve(async (req: Request) => {
 
     // 2) Pagamentos
     const basePag = Deno.env.get('FOTOS_PAGAMENTOS_URL') || mapa['fotos_pagamentos_url'] || ''
-    const tokenPag =
-      Deno.env.get('FOTOS_PAGAMENTOS_TOKEN') || mapa['fotos_pagamentos_token'] || ''
+    const tokenPag = Deno.env.get('FOTOS_PAGAMENTOS_TOKEN') || mapa['fotos_pagamentos_token'] || ''
 
     if (basePag && tokenPag) {
       const alvo = `${basePag.replace(/\/$/, '')}/backend/v1/foto-colaborador?registro=${registro}`

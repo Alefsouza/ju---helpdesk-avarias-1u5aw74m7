@@ -32,7 +32,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     const { pdf_url, foto_url, registro, nome, dry_run } = await req.json()
-    if (!pdf_url || !foto_url) return json({ success: false, error: 'pdf_url e foto_url são obrigatórios' }, 400)
+    if (!pdf_url || !foto_url)
+      return json({ success: false, error: 'pdf_url e foto_url são obrigatórios' }, 400)
 
     // 1) baixa o PDF e a foto
     const [pdfRes, fotoRes] = await Promise.all([fetch(pdf_url), fetch(foto_url)])
@@ -58,7 +59,13 @@ Deno.serve(async (req: Request) => {
     y -= 24
     page.drawText(`Nome: ${nome || '-'}`, { x: marginX, y, size: 12, font, color: rgb(0, 0, 0) })
     y -= 18
-    page.drawText(`Registro: ${registro || '-'}`, { x: marginX, y, size: 12, font, color: rgb(0, 0, 0) })
+    page.drawText(`Registro: ${registro || '-'}`, {
+      x: marginX,
+      y,
+      size: 12,
+      font,
+      color: rgb(0, 0, 0),
+    })
     y -= 24
 
     // aceita JPEG e PNG (o Pagamentos manda JPEG; a Intranet pode mandar PNG)
@@ -83,7 +90,12 @@ Deno.serve(async (req: Request) => {
 
     const carimbado = await pdfDoc.save()
     if (dry_run) {
-      return json({ success: true, dry_run: true, paginas: pdfDoc.getPageCount(), bytes: carimbado.byteLength })
+      return json({
+        success: true,
+        dry_run: true,
+        paginas: pdfDoc.getPageCount(),
+        bytes: carimbado.byteLength,
+      })
     }
 
     // 4) grava por cima do mesmo arquivo (o link do documento não muda)

@@ -1,22 +1,22 @@
 {
   "_versions": {
-    "criar-chamado-vistoria": 14,
-    "enviar-email-chamado": 3,
-    "manage-users": 16,
-    "gerar-pdf": 57,
-    "processar-documento-uazapi": 211,
-    "desunificar-chamados": 6,
-    "sync-external-registros": 8,
+    "espelho-danos-intranet": 5,
     "sinistros-resumo": 2,
+    "manage-users": 16,
+    "desunificar-chamados": 6,
+    "unificar-chamados": 26,
+    "transferir-chamado": 17,
+    "carimbar-foto-motorista": 1,
     "sso-cerebro": 1,
+    "sync-external-registros": 8,
+    "importar-frota-xlsx": 210,
+    "ajustar-pdf": 1,
     "treinamento-colisoes": 2,
     "verificar-inatividade-chamados": 10,
-    "espelho-danos-intranet": 5,
-    "importar-frota-xlsx": 210,
-    "unificar-chamados": 25,
-    "transferir-chamado": 17,
-    "ajustar-pdf": 1,
-    "carimbar-foto-motorista": 1,
-    "buscar-foto-colaborador": 4
+    "buscar-foto-colaborador": 4,
+    "gerar-pdf": 57,
+    "enviar-email-chamado": 3,
+    "processar-documento-uazapi": 211,
+    "criar-chamado-vistoria": 14
   }
 }

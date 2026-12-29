@@ -27,7 +27,8 @@ Deno.serve(async (req: Request) => {
   try {
     const { pdf_url, manter_paginas } = await req.json()
     const limite = Number(manter_paginas) || 0
-    if (!pdf_url || limite <= 0) return json({ error: 'pdf_url e manter_paginas são obrigatórios' }, 400)
+    if (!pdf_url || limite <= 0)
+      return json({ error: 'pdf_url e manter_paginas são obrigatórios' }, 400)
 
     const r = await fetch(pdf_url)
     if (!r.ok) return json({ error: `PDF não abriu (${r.status})` }, 400)

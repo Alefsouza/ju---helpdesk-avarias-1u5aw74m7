@@ -207,12 +207,25 @@ Deno.serve(async (req: Request) => {
       })
       .eq('chamado_id', origem_id)
 
-    // Mark origin as unified and save reverse relationship
+    // Mark origin as unified and save reverse relationship.
+    // O responsável fica no chamado ATIVO (destino), nunca no unificado — o registro
+    // unificado é apenas arquivo morto e fica sem responsável.
+    if (origem.responsavel_id) {
+      await supabaseAdmin
+        .from('chamados')
+        .update({
+          responsavel_id: origem.responsavel_id,
+          atualizado_em: new Date().toISOString(),
+        })
+        .eq('id', destino_id)
+    }
+
     await supabaseAdmin
       .from('chamados')
       .update({
         status: 'unificado',
         unificado_em_chamado_id: destino_id,
+        responsavel_id: null,
         descricao_original: descricaoOrigemOriginal,
         atualizado_em: new Date().toISOString(),
         descricao:

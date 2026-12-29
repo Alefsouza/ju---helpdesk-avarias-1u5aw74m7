@@ -257,6 +257,25 @@ export default function FormularioEspelhoDanos() {
       const fileName = pdfData.nome_arquivo
       const fileUrl = `${pdfData.url}?t=${Date.now()}`
 
+      // FOTO DO MOTORISTA DENTRO DO PDF (28/12/2026 — pedido do dono).
+      // O gerar-pdf (usado também por vale e IDO) NÃO foi alterado: aqui o PDF
+      // já pronto recebe uma página com a foto do motorista. Se essa etapa
+      // falhar, o espelho continua sendo salvo normalmente.
+      try {
+        if (fotoMotorista) {
+          await supabase.functions.invoke('carimbar-foto-motorista', {
+            body: {
+              pdf_url: pdfData.url,
+              foto_url: fotoMotorista,
+              registro: values.registro_motorista,
+              nome: values.nome_motorista,
+            },
+          })
+        }
+      } catch (errPdf) {
+        console.error('Não foi possível incluir a foto no PDF:', errPdf)
+      }
+
       const { error: rpcError } = await (supabase.rpc as any)('registrar_espelho_danos', {
         p_chamado_id: id,
         p_nome_arquivo: fileName,

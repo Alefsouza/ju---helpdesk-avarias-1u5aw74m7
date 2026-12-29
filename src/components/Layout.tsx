@@ -1126,7 +1126,7 @@ export default function Layout() {
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-base font-bold leading-tight text-foreground md:text-[17px]">
-              Via Sudeste - Helpdesk de Avarias
+              Via Sudeste - Sistema de Avarias
             </h1>
             {rotuloPagina(location.pathname) && (
               <p className="truncate text-xs text-muted-foreground">

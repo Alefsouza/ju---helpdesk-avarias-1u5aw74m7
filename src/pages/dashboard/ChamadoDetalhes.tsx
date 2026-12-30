@@ -3906,7 +3906,7 @@ export default function ChamadoDetalhes() {
     // de vale já exportada pelo DP (a regra de cobrança concluída prevalece —
     // se já foi cobrado, não recomeça o fluxo).
     const restartClaudineiFlow =
-      hasExistingClaudineiFlow && diretoriaReprovou && !temParcelaExportada
+      hasExistingClaudineiFlow && diretoriaReprovou && !temParcelaExportada && !emCobrancaTerceiros
 
     // 1) Se já tem fluxo do Claudinei ('aprovado' ou 'pendente'), NÃO enviar para o Alex nem recriar status_aprovacao_alex='pendente'
     // 2) Chamado finalizado por usuário do Jurídico com anexo de vale/autorização vai sempre para o Claudinei, nunca para o Alex

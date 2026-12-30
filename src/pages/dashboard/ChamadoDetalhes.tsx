@@ -3830,7 +3830,7 @@ export default function ChamadoDetalhes() {
     const { data: latestChamado } = await supabase
       .from('chamados')
       .select(
-        'status_aprovacao_claudinei, status_aprovacao_alex, status_interno, status_aprovacao, aprovacoes_diretoria',
+        'status_aprovacao_claudinei, status_aprovacao_alex, status_interno, status_aprovacao, aprovacoes_diretoria, status_juridico',
       )
       .eq('id', id as string)
       .single()
@@ -3839,6 +3839,13 @@ export default function ChamadoDetalhes() {
       latestChamado?.status_aprovacao_claudinei || chamado?.status_aprovacao_claudinei
     const hasExistingClaudineiFlow =
       claudineiStatus === 'aprovado' || claudineiStatus === 'pendente'
+
+    // Regra: chamado em Cobrança de Terceiros (status_juridico) finalizado NÃO
+    // vai para aprovação do Claudinei nem da Diretoria. Checado no estado atual
+    // do chamado no momento da finalização: se foi retirado de Cobrança de
+    // Terceiros, segue o fluxo normal.
+    const statusJuridicoAtual = latestChamado?.status_juridico ?? chamado?.status_juridico ?? null
+    const emCobrancaTerceiros = statusJuridicoAtual === 'Cobrança de Terceiros'
 
     // Regra: após reprovação do vale pela diretoria (1 recusa de Sonia OU
     // Leandro reprova de vez), se o chamado for finalizado novamente o fluxo
@@ -3903,10 +3910,20 @@ export default function ChamadoDetalhes() {
 
     // 1) Se já tem fluxo do Claudinei ('aprovado' ou 'pendente'), NÃO enviar para o Alex nem recriar status_aprovacao_alex='pendente'
     // 2) Chamado finalizado por usuário do Jurídico com anexo de vale/autorização vai sempre para o Claudinei, nunca para o Alex
+    // Cobrança de Terceiros: não entra em nenhuma fila de aprovação de vale
+    // (Claudinei/Alex/Diretoria) na finalização.
     const isNewClaudineiFlow =
-      !hasExistingClaudineiFlow && !temParcelaExportada && isJuridicoUser && hasClaudineiTrigger
+      !emCobrancaTerceiros &&
+      !hasExistingClaudineiFlow &&
+      !temParcelaExportada &&
+      isJuridicoUser &&
+      hasClaudineiTrigger
     const isAlexFlow =
-      !hasExistingClaudineiFlow && !temParcelaExportada && !isJuridicoUser && hasAlexTrigger
+      !emCobrancaTerceiros &&
+      !hasExistingClaudineiFlow &&
+      !temParcelaExportada &&
+      !isJuridicoUser &&
+      hasAlexTrigger
 
     const updatePayload: any = {
       atualizado_em: new Date().toISOString(),

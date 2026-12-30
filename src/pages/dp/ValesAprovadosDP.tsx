@@ -20,6 +20,7 @@ import {
   Search,
   XCircle,
   FileSpreadsheet,
+  Snowflake,
 } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -46,6 +47,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import { useDocumentAction } from '@/hooks/use-document-action'
 import { downloadExcelFile } from '@/lib/excel-export'
+import { FotoMotorista } from '@/components/FotoMotorista'
 
 export default function ValesAprovadosDP() {
   const { profile, loading: authLoading } = useAuth()
@@ -83,6 +85,8 @@ export default function ValesAprovadosDP() {
       id, 
       valor_parcela, 
       data_referencia,
+      data_vencimento,
+      congelada_em,
       aprovado_em,
       vale_unificado,
       chamado_id, 
@@ -103,9 +107,12 @@ export default function ValesAprovadosDP() {
       )
     `)
       .eq('status', 'ativo')
-      .gte('data_referencia', startDate)
-      .lte('data_referencia', endDate)
-      .order('data_referencia', { ascending: true })
+      // O mês da cobrança é o VENCIMENTO: quando o colaborador volta do
+      // afastamento, o vencimento das pendentes desliza para frente e a
+      // competência original fica guardada em data_referencia.
+      .gte('data_vencimento', startDate)
+      .lte('data_vencimento', endDate)
+      .order('data_vencimento', { ascending: true })
 
     if (error) {
       toast.error('Erro ao buscar parcelas')
@@ -278,10 +285,11 @@ export default function ValesAprovadosDP() {
 
     const registrosArray = Array.from(rawRegistrosToFetch)
     let registrosColaboradorMap = new Map<string, string>() // key: registro normalizado e original -> garagem_colaborador
+    const statusColaboradorMap = new Map<string, string>() // key: registro -> ATIVO | AFASTADO
 
     if (registrosArray.length > 0) {
       const { data: registrosData } = await (supabase.from('registros') as any)
-        .select('registro, garagem_colaborador')
+        .select('registro, garagem_colaborador, status_funcionario')
         .in('registro', registrosArray)
 
       if (registrosData) {
@@ -292,6 +300,13 @@ export default function ValesAprovadosDP() {
             const keyNorm = keyOriginal.replace(/^0+(?!$)/, '')
             registrosColaboradorMap.set(keyOriginal, val)
             registrosColaboradorMap.set(keyNorm, val)
+          }
+          if (reg.status_funcionario) {
+            const st = String(reg.status_funcionario).trim().toUpperCase()
+            const keyOriginal = String(reg.registro).trim()
+            const keyNorm = keyOriginal.replace(/^0+(?!$)/, '')
+            statusColaboradorMap.set(keyOriginal, st)
+            statusColaboradorMap.set(keyNorm, st)
           }
         }
       }
@@ -522,6 +537,8 @@ export default function ValesAprovadosDP() {
         chamado_titulo: chamado?.titulo || '-',
         valor_parcela: valorCalculado,
         data_referencia: p.data_referencia,
+        data_vencimento: p.data_vencimento || p.data_referencia,
+        congeladaEm: p.congelada_em || null,
         vale_unificado: (p as any).vale_unificado || false,
         aprovado_em: aprovadoEmDiretoria,
         aprovado_diretoria: p.aprovado_diretoria,
@@ -529,6 +546,10 @@ export default function ValesAprovadosDP() {
         registro,
         garagem,
         parcelaInfo,
+        statusFuncionario:
+          statusColaboradorMap.get(String(registro).trim()) ||
+          statusColaboradorMap.get(String(registro).replace(/^0+(?!$)/, '')) ||
+          null,
         orcamentoUrl,
         orcamentoId,
         orcamentoNome,
@@ -538,15 +559,39 @@ export default function ValesAprovadosDP() {
       }
     })
 
+    // Regra do congelamento (aprovada pelo dono): colaborador AFASTADO na base de
+    // funcionários não tem a cobrança do mês. Na volta, as parcelas pendentes
+    // deslizam o calendário (feito pelo sync do status), então aqui basta marcar
+    // o que está congelado AGORA: afastado + parcela do mês corrente ou futura.
+    const mesCorrenteSP = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+      .format(new Date())
+      .slice(0, 7)
+
+    // Congelada = colaborador AFASTADO com a parcela marcada pelo sync (congelada_em)
+    // ou, na falta da marca, parcela do mês corrente em diante. Parcela de mês
+    // passado nunca é congelada retroativamente (aquilo foi cobrado).
+    const comCongelamento = formatted.map((p) => ({
+      ...p,
+      congelada:
+        p.statusFuncionario === 'AFASTADO' &&
+        (p.congeladaEm != null ||
+          String(p.data_vencimento || p.data_referencia || '').slice(0, 7) >= mesCorrenteSP),
+    }))
+
     const parcelaCountByChamado = new Map<string, number>()
-    for (const p of formatted) {
+    for (const p of comCongelamento) {
       parcelaCountByChamado.set(p.chamado_id, (parcelaCountByChamado.get(p.chamado_id) || 0) + 1)
     }
-    for (const p of formatted) {
+    for (const p of comCongelamento) {
       ;(p as any).totalParcelasChamado = parcelaCountByChamado.get(p.chamado_id) || 1
     }
 
-    setParcelas(formatted)
+    setParcelas(comCongelamento)
     setLoading(false)
   }
   const filteredParcelas = parcelas.filter((p) => {
@@ -596,7 +641,7 @@ export default function ValesAprovadosDP() {
     toast.loading('Gerando relatório Excel...', { id: 'export-xls' })
 
     try {
-      const rows = filteredParcelas.map((p) => ({
+      const celula = (p: any) => ({
         values: [
           p.registro !== 'N/A' ? p.registro : '',
           p.nome !== 'N/A' ? p.nome : '',
@@ -605,7 +650,25 @@ export default function ValesAprovadosDP() {
           p.parcelaInfo || '-',
           Number(p.valor_parcela),
         ],
-      }))
+      })
+
+      const cobradas = filteredParcelas.filter((p) => !p.congelada)
+      const congeladas = filteredParcelas.filter((p) => p.congelada)
+
+      const rows: { values: (string | number)[] }[] = cobradas.map(celula)
+
+      // Bloco separado das congeladas (não entram na cobrança do mês, mas o DP
+      // precisa ver o que ficou de fora e por quê).
+      if (congeladas.length > 0) {
+        rows.push({ values: ['', '', '', '', '', ''] })
+        rows.push({
+          values: ['COBRANÇAS CONGELADAS (COLABORADOR AFASTADO)', '', '', '', '', ''],
+        })
+        rows.push({
+          values: ['Registro', 'Nome', 'Garagem', 'Referência', 'Parcela', 'Valor Parcela'],
+        })
+        rows.push(...congeladas.map(celula))
+      }
 
       const columns = [
         { header: 'Registro', width: 120 },
@@ -627,10 +690,23 @@ export default function ValesAprovadosDP() {
   }
 
   const handleDownload = () => {
-    const exportableParcelas = filteredParcelas
+    // Congeladas (colaborador afastado) NÃO entram no arquivo de importação.
+    const exportableParcelas = filteredParcelas.filter((p) => !p.congelada)
+    const qtdCongeladas = filteredParcelas.length - exportableParcelas.length
 
     if (exportableParcelas.length === 0) {
-      return toast.info('Nenhuma parcela encontrada para exportação.')
+      return toast.info(
+        qtdCongeladas > 0
+          ? 'Todas as parcelas do período estão congeladas por afastamento — nada a exportar.'
+          : 'Nenhuma parcela encontrada para exportação.',
+      )
+    }
+
+    if (qtdCongeladas > 0) {
+      toast.info(
+        `${qtdCongeladas} parcela(s) congelada(s) por afastamento ficaram fora do arquivo.`,
+        { id: 'export-txt-congeladas' },
+      )
     }
 
     toast.loading('Gerando arquivo TXT...', { id: 'export-txt' })
@@ -858,7 +934,37 @@ export default function ValesAprovadosDP() {
                       </div>
                     </TableCell>
                     <TableCell>{p.registro}</TableCell>
-                    <TableCell>{p.nome}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <FotoMotorista
+                          registro={p.registro !== 'N/A' ? p.registro : null}
+                          nome={p.nome !== 'N/A' ? p.nome : null}
+                          tamanho={36}
+                        />
+                        <span className={p.congelada ? 'font-medium text-blue-700' : undefined}>
+                          {p.nome}
+                        </span>
+                        {p.congelada && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span
+                                tabIndex={0}
+                                className="inline-flex items-center shrink-0 cursor-help text-blue-600"
+                                aria-label="Cobrança Congelada"
+                              >
+                                <Snowflake className="h-4 w-4" />
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="max-w-[220px]">
+                                Cobrança Congelada — colaborador afastado. Esta parcela não sai no
+                                arquivo de importação.
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {p.garagem !== 'N/A' ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800">
@@ -870,7 +976,16 @@ export default function ValesAprovadosDP() {
                     </TableCell>
                     <TableCell>R$ {Number(p.valor_parcela).toFixed(2)}</TableCell>
                     <TableCell>
-                      {format(new Date(p.data_referencia + 'T00:00:00'), 'dd/MM/yyyy')}
+                      <div className="flex flex-col">
+                        <span>
+                          {format(new Date(p.data_referencia + 'T00:00:00'), 'dd/MM/yyyy')}
+                        </span>
+                        {p.data_vencimento && p.data_vencimento !== p.data_referencia && (
+                          <span className="text-[11px] text-blue-600">
+                            cobra em {format(new Date(p.data_vencimento + 'T00:00:00'), 'MM/yyyy')}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       {p.parcelaInfo ? (

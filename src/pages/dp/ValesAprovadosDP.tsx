@@ -72,7 +72,48 @@ export default function ValesAprovadosDP() {
   const [cancelLoading, setCancelLoading] = useState(false)
 
   useEffect(() => {
-    fetchData()
+    atualizarSituacaoSeVencida()
+  }, [])
+
+  /**
+   * A situação (ATIVO/AFASTADO) vem da base de funcionários e pode mudar em
+   * qualquer dia. Antes de montar a lista, se a última leitura estiver velha,
+   * pedimos uma atualização — assim o gelo da tela reflete o dia da cobrança.
+   * Falha em silêncio: sem rede, a tela usa a última situação gravada.
+   */
+  const atualizarSituacaoSeVencida = async () => {
+    try {
+      const { data } = await (supabase.from('registros') as any)
+        .select('status_atualizado_em')
+        .not('status_atualizado_em', 'is', null)
+        .order('status_atualizado_em', { ascending: false })
+        .limit(1)
+
+      const ultima = data?.[0]?.status_atualizado_em
+      const horas = ultima ? (Date.now() - new Date(ultima).getTime()) / (1000 * 60 * 60) : Infinity
+
+      // 6 horas: suficiente para pegar a mudança do dia sem pesar na base.
+      if (horas < 6) return
+
+      await supabase.functions.invoke('dp-status-funcionarios-sync', {
+        method: 'POST',
+        body: {},
+      })
+    } catch {
+      /* silencioso: a lista segue com a situação já gravada */
+    }
+  }
+
+  useEffect(() => {
+    let ativo = true
+    const carregar = async () => {
+      await atualizarSituacaoSeVencida()
+      if (ativo) fetchData()
+    }
+    carregar()
+    return () => {
+      ativo = false
+    }
   }, [startDate, endDate])
 
   const fetchData = async () => {

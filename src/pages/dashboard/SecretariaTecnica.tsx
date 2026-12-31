@@ -26,6 +26,7 @@ import {
   X,
   Calendar as CalendarIcon,
   Filter,
+  Undo2,
 } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -136,6 +137,10 @@ export default function SecretariaTecnica() {
   const [justificativaDoc, setJustificativaDoc] = useState<any | null>(null)
   const [justificativaObs, setJustificativaObs] = useState('')
   const [savingJustificativa, setSavingJustificativa] = useState(false)
+  const [devolucaoModalOpen, setDevolucaoModalOpen] = useState(false)
+  const [devolucaoDoc, setDevolucaoDoc] = useState<any | null>(null)
+  const [devolucaoObs, setDevolucaoObs] = useState('')
+  const [savingDevolucao, setSavingDevolucao] = useState(false)
 
   const handleValorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value.replace(/\D/g, '')
@@ -181,6 +186,7 @@ export default function SecretariaTecnica() {
           .not('numero_os', 'is', null)
           .neq('numero_os', '')
           .neq('status_liberacao', 'sem_orcamento')
+          .neq('devolvido_manutencao', true)
           .or(
             `and(fotos_manutencao.not.is.null,fotos_manutencao.neq.[]),id.eq.${ID_DOCUMENTO_EXCECAO}`,
           )
@@ -552,6 +558,67 @@ export default function SecretariaTecnica() {
     }
   }
 
+  const handleDevolucaoClick = (doc: any) => {
+    setDevolucaoDoc(doc)
+    setDevolucaoObs('')
+    setDevolucaoModalOpen(true)
+  }
+
+  const handleDevolucaoSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!devolucaoObs.trim() || !devolucaoDoc) return
+
+    try {
+      setSavingDevolucao(true)
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Usuário não autenticado.')
+
+      const chamadoId = devolucaoDoc.chamados?.id || devolucaoDoc.chamado_id
+
+      if (chamadoId) {
+        const { error: histError } = await supabase.from('historico_chamado').insert({
+          chamado_id: chamadoId,
+          usuario_id: user.id,
+          acao: 'Devolvido para Manutenção',
+          detalhes: devolucaoObs.trim(),
+        })
+
+        if (histError) throw histError
+      }
+
+      const { error: docUpdateError } = await supabase
+        .from('documentos')
+        .update({
+          devolvido_manutencao: true,
+          observacao_devolucao: devolucaoObs.trim(),
+          devolvido_em: new Date().toISOString(),
+          devolvido_por: user.id,
+        })
+        .eq('id', devolucaoDoc.id)
+
+      if (docUpdateError) throw docUpdateError
+
+      setDocumentos((prev) => prev.filter((doc) => doc.id !== devolucaoDoc.id))
+
+      toast({
+        title: 'Sucesso',
+        description: 'Documento devolvido para a fila da Manutenção!',
+      })
+      setDevolucaoModalOpen(false)
+    } catch (error: any) {
+      toast({
+        title: 'Erro',
+        description: error.message || 'Erro ao devolver para a Manutenção.',
+        variant: 'destructive',
+      })
+    } finally {
+      setSavingDevolucao(false)
+    }
+  }
+
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-'
     const parts = dateStr.split('-')
@@ -757,6 +824,16 @@ export default function SecretariaTecnica() {
                           className="h-9 w-9 p-2 text-amber-600 border-amber-200 hover:bg-amber-50 flex items-center justify-center"
                         >
                           <FileX2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDevolucaoClick(doc)}
+                          title="Devolver para Manutenção"
+                          aria-label="Devolver para Manutenção"
+                          className="h-9 w-9 p-2 text-red-600 border-red-200 hover:bg-red-50 flex items-center justify-center"
+                        >
+                          <Undo2 className="w-4 h-4" />
                         </Button>
                       </div>
                     </TableCell>
@@ -1019,6 +1096,63 @@ export default function SecretariaTecnica() {
                   </>
                 ) : (
                   'Enviar'
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={devolucaoModalOpen}
+        onOpenChange={(open) => !savingDevolucao && setDevolucaoModalOpen(open)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Devolver para Manutenção</DialogTitle>
+          </DialogHeader>
+          {devolucaoDoc && (
+            <p className="text-sm text-slate-500 -mt-2">
+              OS {devolucaoDoc.numero_os || devolucaoDoc.chamados?.numero_os || '-'} • Carro{' '}
+              {devolucaoDoc.numero_carro || devolucaoDoc.chamados?.carro || '-'}
+            </p>
+          )}
+          <form onSubmit={handleDevolucaoSubmit} className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="devolucao-obs">
+                Observação <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="devolucao-obs"
+                value={devolucaoObs}
+                onChange={(e) => setDevolucaoObs(e.target.value)}
+                placeholder="Descreva o que a Manutenção fez de errado..."
+                disabled={savingDevolucao}
+                required
+                className="min-h-[120px]"
+              />
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDevolucaoModalOpen(false)}
+                disabled={savingDevolucao}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={!devolucaoObs.trim() || savingDevolucao}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                {savingDevolucao ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  'Devolver'
                 )}
               </Button>
             </div>

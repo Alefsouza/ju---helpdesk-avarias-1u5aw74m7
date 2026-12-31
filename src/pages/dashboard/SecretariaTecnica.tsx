@@ -164,8 +164,9 @@ export default function SecretariaTecnica() {
       let hasMore = true
 
       while (hasMore) {
-        let query = supabase
-          .from('documentos')
+        // Cast para any: a cadeia de filtros .in/.not/.neq/.or abaixo estoura a
+        // instanciação de tipos do builder (TS2589) quando tipada.
+        let query = (supabase.from('documentos') as any)
           .select(`
             *,
             chamados!documentos_chamado_id_fkey (

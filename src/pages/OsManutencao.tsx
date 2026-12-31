@@ -20,6 +20,7 @@ import {
   AlertCircle,
   Trash2,
   FileText,
+  Undo2,
 } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { Input } from '@/components/ui/input'
@@ -66,6 +67,10 @@ interface GroupedOs {
   fotos_requisicao: string[]
   orcamento_url: string | null
   chamado_id: string | null
+  devolvido_manutencao: boolean
+  observacao_devolucao: string | null
+  devolvido_em: string | null
+  devolvido_por: string | null
   mostRecentRecord: any
 }
 
@@ -155,6 +160,12 @@ const groupByOs = (docs: any[]): GroupedOs[] => {
       mostRecent?.orcamento_url ||
       null
 
+    // Devolução feita pela Secretaria Técnica: qualquer registro do grupo
+    // marcado como devolvido traz o grupo de volta com a observação.
+    const devolvidoRecord =
+      records.find((r) => r.devolvido_manutencao === true) ||
+      (mostRecent?.devolvido_manutencao === true ? mostRecent : null)
+
     groups.push({
       numero_os: os.startsWith('__no_os_') ? '' : os,
       ids: records.map((r) => r.id),
@@ -196,6 +207,10 @@ const groupByOs = (docs: any[]): GroupedOs[] => {
       fotos_requisicao,
       orcamento_url,
       chamado_id: mostRecent?.chamado_id || null,
+      devolvido_manutencao: !!devolvidoRecord,
+      observacao_devolucao: devolvidoRecord?.observacao_devolucao ?? null,
+      devolvido_em: devolvidoRecord?.devolvido_em ?? null,
+      devolvido_por: devolvidoRecord?.devolvido_por ?? null,
       mostRecentRecord: mostRecent,
     })
   }
@@ -544,6 +559,10 @@ export default function OsManutencao({
           fotos_manutencao: finalFotosManutencao,
           fotos_requisicao: finalFotosReq,
           atualizado_em: new Date().toISOString(),
+          // A observação da devolução é preservada como histórico; a flag é
+          // limpa somente quando a Manutenção anexa NOVAS fotos de evidência,
+          // devolvendo o documento à fila da Secretaria Técnica.
+          ...(uploadedUrlsManutencao.length > 0 ? { devolvido_manutencao: false } : {}),
         })
         .in('id', photoManagerDoc.ids)
 
@@ -575,6 +594,7 @@ export default function OsManutencao({
             ...d,
             fotos_manutencao: finalFotosManutencao,
             fotos_requisicao: finalFotosReq,
+            ...(uploadedUrlsManutencao.length > 0 ? { devolvido_manutencao: false } : {}),
           }
         }),
       )
@@ -894,6 +914,26 @@ export default function OsManutencao({
                             <Badge variant="outline" className="font-mono text-sm bg-white">
                               {doc.numero_os}
                             </Badge>
+                            {doc.devolvido_manutencao && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="mt-1 flex w-fit items-center gap-1 rounded-md bg-amber-50 border border-amber-300 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 cursor-help">
+                                    <Undo2 className="h-3 w-3 shrink-0" />
+                                    Devolvida pela Secretaria Técnica
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-xs">
+                                  <p className="font-semibold">Observação do Augusto:</p>
+                                  <p className="whitespace-pre-wrap">{doc.observacao_devolucao}</p>
+                                  {doc.devolvido_em && (
+                                    <p className="mt-1 text-[10px] opacity-80">
+                                      Devolvido em {formatDate(doc.devolvido_em.split('T')[0])}
+                                      {doc.devolvido_por ? ` por ${doc.devolvido_por}` : ''}
+                                    </p>
+                                  )}
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col">
@@ -1141,6 +1181,25 @@ export default function OsManutencao({
           </DialogHeader>
           {viewDoc && (
             <div className="space-y-6 py-4">
+              {viewDoc.devolvido_manutencao && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 flex gap-2">
+                  <Undo2 className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                  <div className="text-sm">
+                    <p className="font-semibold text-amber-800">
+                      Devolvido pela Secretaria Técnica
+                    </p>
+                    <p className="text-amber-800 whitespace-pre-wrap mt-1">
+                      {viewDoc.observacao_devolucao || '-'}
+                    </p>
+                    {viewDoc.devolvido_em && (
+                      <p className="text-xs text-amber-700 mt-1">
+                        Devolvido em {formatDate(viewDoc.devolvido_em.split('T')[0])}
+                        {viewDoc.devolvido_por ? ` por ${viewDoc.devolvido_por}` : ''}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-[#333333] font-bold mb-1">Número da OS</p>
@@ -1371,6 +1430,12 @@ export default function OsManutencao({
                 <p className="line-clamp-2" title={selectedDoc.descricao_danos || ''}>
                   <strong>Danos:</strong> {truncateText(selectedDoc.descricao_danos, 80)}
                 </p>
+                {selectedDoc.devolvido_manutencao && (
+                  <p className="text-amber-700">
+                    <strong>Devolvida pela Secretaria Técnica:</strong>{' '}
+                    {truncateText(selectedDoc.observacao_devolucao, 80)}
+                  </p>
+                )}
                 {selectedDoc.records.length > 1 && (
                   <p>
                     <strong>Registros agrupados:</strong> {selectedDoc.records.length}
@@ -1511,6 +1576,22 @@ export default function OsManutencao({
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto space-y-8 py-4 pr-1">
+            {photoManagerDoc?.devolvido_manutencao && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-3 flex gap-2">
+                <Undo2 className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                <div className="text-sm">
+                  <p className="font-semibold text-amber-800">Devolvida pela Secretaria Técnica</p>
+                  <p className="text-amber-800 whitespace-pre-wrap mt-1">
+                    {photoManagerDoc.observacao_devolucao || '-'}
+                  </p>
+                  <p className="text-xs text-amber-700 mt-1">
+                    Ao salvar novas fotos de evidência, a OS retorna para reavaliação da Secretaria
+                    Técnica.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="flex justify-between items-center bg-slate-50 p-3 rounded-md border">
               <div>
                 <p className="text-sm font-medium text-slate-900">
